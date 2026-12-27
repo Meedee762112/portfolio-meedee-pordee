@@ -139,6 +139,11 @@
           <i data-lucide="printer" class="w-3.5 h-3.5"></i>
           <span id="printBtnLabel">พิมพ์ / PDF</span>
         </button>
+        <button id="btnPublishDataJson" type="button"
+          class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer">
+          <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+          <span id="publishDataBtnLabel">ส่งออก data.json</span>
+        </button>
         <button id="btnAddAchievement" type="button"
           class="admin-only inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors cursor-pointer">
           <i data-lucide="plus" class="w-4 h-4"></i>
@@ -607,6 +612,11 @@
               <span id="lblImportJson">นำเข้าไฟล์สำรอง</span>
               <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
             </label>
+            <button id="btnSyncFromWeb" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span id="lblSyncFromWeb">ดึงข้อมูลล่าสุดจากเว็บ (data.json)</span>
+            </button>
           </div>
         </div>
 
@@ -801,7 +811,12 @@
           ytInvalidHint: 'ลิงก์ไม่ถูกต้อง กรุณาวางลิงก์ YouTube เช่น youtube.com/watch?v=... หรือ youtu.be/...',
           watchVideo: 'ดูวิดีโอ',
           videoBadge: 'วิดีโอ YouTube',
-          detailVideoTitle: 'วิดีโอผลงาน (YouTube)'
+          detailVideoTitle: 'วิดีโอผลงาน (YouTube)',
+          publishDataBtn: 'ส่งออก data.json',
+          lblSyncFromWeb: 'ดึงข้อมูลล่าสุดจากเว็บ (data.json)',
+          toastPublishData: 'ดาวน์โหลด data.json แล้ว — อัปโหลดไฟล์นี้ขึ้น GitHub เพื่อให้ทุกเครื่องเห็นข้อมูลล่าสุด',
+          toastSyncedWeb: 'ซิงก์ข้อมูลล่าสุดจาก data.json เรียบร้อยแล้ว',
+          toastNoWebData: 'ยังไม่พบไฟล์ data.json บนเว็บไซต์ (กรุณาอัปโหลด data.json ขึ้น GitHub ก่อน)'
         },
         en: {
           pageTitle: 'Kids Portfolio — Meedee & Podee',
@@ -931,7 +946,12 @@
           ytInvalidHint: 'Invalid link — please paste a YouTube URL (youtube.com/watch?v=... or youtu.be/...)',
           watchVideo: 'Watch Video',
           videoBadge: 'YouTube Video',
-          detailVideoTitle: 'Achievement Video (YouTube)'
+          detailVideoTitle: 'Achievement Video (YouTube)',
+          publishDataBtn: 'Export data.json',
+          lblSyncFromWeb: 'Sync Latest from Web (data.json)',
+          toastPublishData: 'Downloaded data.json — upload it to GitHub so all devices see the latest updates',
+          toastSyncedWeb: 'Synced latest data from data.json',
+          toastNoWebData: 'No data.json found on the site yet (upload data.json to GitHub first)'
         }
       };
 
@@ -1246,10 +1266,75 @@
       }
 
       function saveData() {
+        state.updatedAt = Date.now();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           showToast(state.lang === 'en' ? 'Browser storage is full. Please export JSON backup.' : 'พื้นที่จัดเก็บในเบราว์เซอร์เต็ม แนะนำให้ส่งออกไฟล์สำรอง (JSON)');
+        }
+      }
+
+      function downloadDataJson(filename, toastMsg) {
+        state.updatedAt = state.updatedAt || Date.now();
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(toastMsg);
+      }
+
+      async function loadPublishedDataJson(forceSync = false) {
+        try {
+          const proto = window.location && window.location.protocol;
+          if (proto !== 'http:' && proto !== 'https:') {
+            if (forceSync) showToast(t('toastNoWebData'));
+            return;
+          }
+          const resp = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!resp.ok) {
+            if (forceSync) showToast(t('toastNoWebData'));
+            return;
+          }
+          const remote = await resp.json();
+          if (!remote || !remote.children || !Array.isArray(remote.achievements)) {
+            if (forceSync) showToast(t('toastNoWebData'));
+            return;
+          }
+          const migrated = migrateData(remote);
+          let hasLocal = false;
+          try {
+            hasLocal = Boolean(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY));
+          } catch (e) {
+            hasLocal = false;
+          }
+          const remoteTs = Number(migrated.updatedAt) || 0;
+          const localTs = Number(state.updatedAt) || 0;
+
+          if (forceSync || isReadOnly || !hasLocal || remoteTs > localTs) {
+            const urlLang = new URLSearchParams(window.location.search).get('lang');
+            const keepLang = (urlLang === 'en' || urlLang === 'th') ? urlLang : (migrated.lang || state.lang);
+            state = migrated;
+            state.lang = keepLang;
+            if (!isReadOnly) {
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              } catch (e) {
+                // ignore
+              }
+            }
+            renderAll();
+            if (forceSync) {
+              closeModal('settingsModal');
+              showToast(t('toastSyncedWeb'));
+            }
+          }
+        } catch (e) {
+          if (forceSync) showToast(t('toastNoWebData'));
         }
       }
 
@@ -1347,6 +1432,8 @@
         document.getElementById('btnExitReadonly').textContent = t('exitReadonly');
         document.getElementById('printBtnLabel').textContent = t('printPdf');
         document.getElementById('addAchBtnLabel').textContent = t('addAchievement');
+        document.getElementById('publishDataBtnLabel').textContent = t('publishDataBtn');
+        document.getElementById('lblSyncFromWeb').textContent = t('lblSyncFromWeb');
         document.getElementById('searchInput').placeholder = t('searchPlaceholder');
         document.getElementById('viewTimelineLabel').textContent = t('timelineYearly');
         document.getElementById('viewGridLabel').textContent = t('gallery');
@@ -2559,17 +2646,16 @@
           : (state.lang === 'en' ? 'Admin PIN cleared' : 'ยกเลิกการล็อกด้วย PIN แล้ว'));
       });
 
+      document.getElementById('btnPublishDataJson').addEventListener('click', () => {
+        downloadDataJson('data.json', t('toastPublishData'));
+      });
+
+      document.getElementById('btnSyncFromWeb').addEventListener('click', () => {
+        loadPublishedDataJson(true);
+      });
+
       document.getElementById('btnExportJson').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `kids-portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast(state.lang === 'en' ? 'Backup exported' : 'ส่งออกไฟล์สำรองข้อมูลเรียบร้อย');
+        downloadDataJson('data.json', t('toastPublishData'));
       });
 
       document.getElementById('importJsonInput').addEventListener('change', (e) => {
@@ -2609,6 +2695,7 @@
       // Init
       applyUrlParams();
       renderAll();
+      loadPublishedDataJson(false);
     })();
   </script>
 </body>
