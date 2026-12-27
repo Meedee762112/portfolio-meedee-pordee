@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>พอร์ตโฟลิโอผลงาน — น้องมีดี & น้องพอดี</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #faf9f6;
+      --card-bg: #ffffff;
+    }
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+    .timeline-line {
+      position: relative;
+    }
+    .timeline-line::before {
+      content: '';
+      position: absolute;
+      left: 23px;
+      top: 44px;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #cbd5e1, #e2e8f0);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-amber-500 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="award" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="brandTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">Kids Portfolio</h1>
+          <p id="brandSubtitle" class="text-[11px] text-slate-500 truncate">แฟ้มสะสมผลงาน น้องมีดี & น้องพอดี</p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Language Toggle TH / ENG -->
+        <div class="inline-flex items-center rounded-full bg-slate-100 p-0.5 border border-slate-200/80" role="group" aria-label="Language toggle">
+          <button id="btnLangTh" type="button"
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer">
+            TH
+          </button>
+          <button id="btnLangEn" type="button"
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer">
+            EN
+          </button>
+        </div>
+
+        <!-- Read-only / Admin Mode Toggle -->
+        <button id="btnToggleMode" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer">
+          <i id="modeIcon" data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span id="modeLabel" class="hidden xs:inline sm:inline">โหมด Admin</span>
+        </button>
+
+        <!-- Share Read-Only Button -->
+        <button id="btnOpenShare" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 transition-colors cursor-pointer">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span id="shareBtnLabel" class="hidden md:inline">แชร์ Read-Only</span>
+        </button>
+
+        <!-- Backup / Settings Menu (Admin Only) -->
+        <button id="btnOpenSettings" type="button" title="สำรองข้อมูล & ตั้งค่า Admin"
+          class="admin-only inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Read-Only Banner (shown when in Read-Only mode) -->
+  <div id="readonlyBanner" class="hidden bg-amber-50 border-b border-amber-200/80 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+      <div class="flex items-center gap-2">
+        <i data-lucide="eye" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <span id="readonlyBannerText"></span>
+      </div>
+      <button id="btnExitReadonly" type="button" class="font-semibold text-amber-800 underline hover:text-amber-950 cursor-pointer">
+        สลับกลับโหมด Admin
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Child Profile Switcher -->
+    <section class="flex flex-wrap items-center justify-between gap-3 no-print">
+      <div id="childSwitcher" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnPrintPortfolio" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span id="printBtnLabel">พิมพ์ / PDF</span>
+        </button>
+        <button id="btnAddAchievement" type="button"
+          class="admin-only inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span id="addAchBtnLabel">เพิ่มผลงานใหม่</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Child Profile Hero Card -->
+    <section id="profileCard" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <!-- Rendered by JS -->
+    </section>
+
+    <!-- Filter & View Controls -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm space-y-3 no-print">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Search -->
+        <div class="relative flex-1 max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" placeholder="ค้นหาชื่อผลงาน, รายการแข่งขัน, รางวัล..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 bg-slate-50/50" />
+        </div>
+
+        <!-- Year Filter + View Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="ageFilter"
+            class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer">
+            <option value="all">ทุกปี</option>
+          </select>
+
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/60">
+            <button id="btnViewTimeline" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer">
+              <i data-lucide="git-commit-vertical" class="w-3.5 h-3.5"></i>
+              <span id="viewTimelineLabel">ไทม์ไลน์ (รายปี)</span>
+            </button>
+            <button id="btnViewGrid" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              <span id="viewGridLabel">แกลเลอรี</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Achievements Container -->
+    <section id="achievementsContainer" class="space-y-6">
+      <!-- Rendered by JS -->
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/70 bg-white/60 py-5 mt-8 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p id="footerLeft">แฟ้มสะสมผลงานส่วนตัว (Portfolio) — น้องมีดี & น้องพอดี</p>
+      <p id="footerRight">ข้อมูลบันทึกไว้ในเบราว์เซอร์เครื่องนี้ · สามารถสำรองข้อมูลหรือส่งออกไฟล์ Read-Only ได้ตลอดเวลา</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Add / Edit Achievement Modal -->
+  <div id="achievementModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="achModalTitle" class="text-base font-bold text-slate-900">เพิ่มผลงานใหม่</h2>
+        <button type="button" data-close-modal="achievementModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="achievementForm" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="achId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="lblAchChild" class="block text-xs font-semibold text-slate-700 mb-1.5">เจ้าของผลงาน</label>
+            <select id="achChildId" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <option value="meedee">น้องมีดี</option>
+              <option value="podee">น้องพอดี</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblAchCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">หมวดหมู่ผลงาน</label>
+            <select id="achCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label id="lblAchTitle" class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อผลงาน / รายการแข่งขัน *</label>
+          <input id="achTitle" type="text" required placeholder="เช่น ตัวแทนโรงเรียนแข่งขัน Young Speech Contest"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label id="lblAchDate" class="block text-xs font-semibold text-slate-700 mb-1.5">วันที่ได้รับ *</label>
+            <input id="achDate" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+          <div>
+            <label id="lblAchAward" class="block text-xs font-semibold text-slate-700 mb-1.5">ระดับรางวัล</label>
+            <select id="achAward" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label id="lblAchOrg" class="block text-xs font-semibold text-slate-700 mb-1.5">หน่วยงานผู้จัด / โรงเรียน</label>
+          <input id="achOrganizer" type="text" placeholder="เช่น โรงเรียน, สมาคมภาษาอังกฤษแห่งประเทศไทย"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+
+        <div>
+          <label id="lblAchDesc" class="block text-xs font-semibold text-slate-700 mb-1.5">รายละเอียด / บันทึกความประทับใจ</label>
+          <textarea id="achDesc" rows="3" placeholder="เล่าที่มาของผลงาน การเตรียมตัว หรือความภาคภูมิใจ..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-none"></textarea>
+        </div>
+
+        <!-- YouTube Video Link -->
+        <div>
+          <label id="lblAchYoutube" class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
+            <i data-lucide="youtube" class="w-4 h-4 text-red-600"></i>
+            <span>ลิงก์วิดีโอ YouTube ผลงาน (ไม่บังคับ)</span>
+          </label>
+          <input id="achYoutubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=... หรือ https://youtu.be/..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-400" />
+          <div id="achYoutubePreviewBox" class="hidden mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+            <img id="achYoutubePreviewThumb" src="" alt="YouTube Thumbnail" class="w-24 h-14 rounded-lg object-cover bg-black shrink-0" />
+            <div class="min-w-0 flex-1">
+              <p id="achYoutubePreviewStatus" class="text-xs font-semibold text-emerald-700"></p>
+              <p id="achYoutubePreviewId" class="text-[11px] text-slate-500 font-mono truncate"></p>
+            </div>
+          </div>
+          <p id="achYoutubeError" class="hidden text-[11px] text-rose-600 font-medium mt-1"></p>
+        </div>
+
+        <!-- Upload Certificates / Photos from Local Drive OR Google Drive -->
+        <div class="space-y-2.5">
+          <label id="lblAchImages" class="block text-xs font-semibold text-slate-700">อัปโหลดรูปภาพ / เกียรติบัตร / เหรียญรางวัล</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Local Drive Upload -->
+            <label for="achImageInput"
+              class="flex items-center justify-center gap-2 border-2 border-dashed border-slate-300 rounded-2xl p-3.5 text-center hover:border-indigo-400 hover:bg-indigo-50/40 transition-colors cursor-pointer">
+              <i data-lucide="hard-drive-upload" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+              <div class="text-left">
+                <p id="lblLocalUpload" class="text-xs font-semibold text-slate-800">อัปโหลดจากเครื่อง (Local Drive)</p>
+                <p id="lblLocalUploadSub" class="text-[10px] text-slate-400">JPG, PNG, WebP (เลือกได้หลายรูป)</p>
+              </div>
+              <input id="achImageInput" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+
+            <!-- Google Drive Import -->
+            <button id="btnOpenGdriveAch" type="button"
+              class="flex items-center justify-center gap-2 border-2 border-dashed border-emerald-300 rounded-2xl p-3.5 text-center hover:border-emerald-500 hover:bg-emerald-50/40 transition-colors cursor-pointer">
+              <i data-lucide="cloud-download" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+              <div class="text-left">
+                <p id="lblGdriveUpload" class="text-xs font-semibold text-slate-800">นำเข้าจาก Google Drive</p>
+                <p id="lblGdriveUploadSub" class="text-[10px] text-slate-400">วางลิงก์ไฟล์รูป/เกียรติบัตรจาก Drive</p>
+              </div>
+            </button>
+          </div>
+
+          <div id="achImagePreviewList" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 mt-2">
+            <!-- Uploaded image thumbnails -->
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button id="btnCancelAch" type="button" data-close-modal="achievementModal"
+            class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
+          <button id="btnSaveAch" type="submit"
+            class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer">บันทึกผลงาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Edit Profile Modal -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="profModalTitle" class="text-base font-bold text-slate-900">แก้ไขโปรไฟล์ส่วนตัว</h2>
+        <button type="button" data-close-modal="profileModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="profileForm" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="profId" />
+
+        <!-- Profile Photo Upload (Local Drive or Google Drive) -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div id="profPhotoPreview" class="w-20 h-20 rounded-2xl overflow-hidden bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-xl shrink-0 border border-slate-200">
+          </div>
+          <div class="space-y-2 flex-1">
+            <div class="flex flex-wrap gap-2">
+              <label for="profPhotoInput"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">
+                <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i>
+                <span id="lblProfLocalUpload">อัปโหลดจากเครื่อง</span>
+                <input id="profPhotoInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="btnOpenGdriveProf" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
+                <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+                <span id="lblProfGdriveUpload">Google Drive</span>
+              </button>
+            </div>
+            <div>
+              <button id="btnRemoveProfPhoto" type="button" class="text-[11px] text-rose-600 hover:underline cursor-pointer">ลบรูปภาพ (ใช้ตัวอักษรย่อ)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label id="lblProfNickTh" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อเล่น (ภาษาไทย) *</label>
+            <input id="profNickname" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+          <div>
+            <label id="lblProfNickEn" class="block text-xs font-semibold text-slate-700 mb-1">Nickname (English)</label>
+            <input id="profNicknameEn" type="text" placeholder="e.g. Meedee" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+        </div>
+
+        <div>
+          <label id="lblProfBirthdate" class="block text-xs font-semibold text-slate-700 mb-1">วันเกิด (คำนวณอายุอัตโนมัติ) *</label>
+          <input id="profBirthdate" type="date" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          <p id="profCalculatedAgeHint" class="text-[11px] text-indigo-600 font-medium mt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label id="lblProfFullName" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล (TH)</label>
+            <input id="profFullName" type="text" placeholder="ระบุชื่อ-นามสกุลภาษาไทย"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+          <div>
+            <label id="lblProfFullNameEn" class="block text-xs font-semibold text-slate-700 mb-1">Full Name (English)</label>
+            <input id="profFullNameEn" type="text" placeholder="Full name in English"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label id="lblProfSchool" class="block text-xs font-semibold text-slate-700 mb-1">โรงเรียน (TH)</label>
+            <input id="profSchool" type="text" placeholder="ชื่อโรงเรียนภาษาไทย"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+          <div>
+            <label id="lblProfSchoolEn" class="block text-xs font-semibold text-slate-700 mb-1">School (English)</label>
+            <input id="profSchoolEn" type="text" placeholder="School name in English"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label id="lblProfGrade" class="block text-xs font-semibold text-slate-700 mb-1">ระดับชั้น (TH)</label>
+            <input id="profGrade" type="text" placeholder="เช่น ป.5"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+          <div>
+            <label id="lblProfGradeEn" class="block text-xs font-semibold text-slate-700 mb-1">Grade (English)</label>
+            <input id="profGradeEn" type="text" placeholder="e.g. Grade 5 / P.5"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+        </div>
+
+        <div>
+          <label id="lblProfBio" class="block text-xs font-semibold text-slate-700 mb-1">แนะนำตัว / เป้าหมาย (TH)</label>
+          <textarea id="profBio" rows="2" placeholder="เขียนแนะนำตัว ความชอบ หรือความฝันของน้อง..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label id="lblProfBioEn" class="block text-xs font-semibold text-slate-700 mb-1">About / Bio (English - Optional)</label>
+          <textarea id="profBioEn" rows="2" placeholder="Short bio in English for EN mode..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-none"></textarea>
+        </div>
+
+        <div>
+          <label id="lblProfInterests" class="block text-xs font-semibold text-slate-700 mb-1">ความสนใจ / ทักษะเด่น (คั่นด้วยเครื่องหมายจุลภาค ,)</label>
+          <input id="profInterests" type="text" placeholder="เช่น Public Speaking, ภาษาอังกฤษ, อ่านหนังสือ"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button id="btnCancelProf" type="button" data-close-modal="profileModal" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
+          <button id="btnSaveProf" type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer">บันทึกโปรไฟล์</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Google Drive Import Modal -->
+  <div id="gdriveModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud-download" class="w-4 h-4 text-emerald-600"></i>
+          <h2 id="gdriveModalTitle" class="text-base font-bold text-slate-900">นำเข้ารูปภาพจาก Google Drive</h2>
+        </div>
+        <button type="button" data-close-modal="gdriveModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 text-[11px] text-emerald-900 leading-relaxed space-y-1">
+          <p id="gdriveTipTitle" class="font-semibold">วิธีนำเข้าไฟล์จาก Google Drive:</p>
+          <p id="gdriveTipBody">1. เปิดไฟล์รูปภาพหรือเกียรติบัตรใน Google Drive แล้วกดแชร์เป็น <strong>"ทุกคนที่มีลิงก์ (Anyone with the link)"</strong><br/>2. คัดลอกลิงก์มาวางด้านล่าง แล้วกด <strong>ตรวจสอบและนำเข้า</strong></p>
+        </div>
+
+        <div>
+          <label id="lblGdriveUrl" class="block text-xs font-semibold text-slate-700 mb-1.5">ลิงก์ Google Drive *</label>
+          <input id="gdriveUrlInput" type="url" placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <div>
+          <label id="lblGdriveName" class="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อรูปภาพ / คำอธิบาย (ไม่บังคับ)</label>
+          <input id="gdriveNameInput" type="text" placeholder="เช่น เกียรติบัตร Young Speech Contest"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+
+        <div id="gdrivePreviewBox" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3 text-center space-y-2">
+          <img id="gdrivePreviewImg" src="" alt="Google Drive Preview" class="max-h-48 mx-auto rounded-xl object-contain" />
+          <p id="gdrivePreviewStatus" class="text-[11px] font-medium"></p>
+        </div>
+
+        <p id="gdriveErrorMsg" class="hidden text-xs text-rose-600 font-medium"></p>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button id="btnCancelGdrive" type="button" data-close-modal="gdriveModal" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">ยกเลิก</button>
+          <button id="btnConfirmGdrive" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm cursor-pointer">นำเข้ารูปภาพ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Achievement Detail & Lightbox Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="detailBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold"></span>
+          <span id="detailYear" class="text-xs text-slate-500 font-medium"></span>
+        </div>
+        <button type="button" data-close-modal="detailModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="detailBody" class="p-6 overflow-y-auto space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Share Read-Only Modal -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="share-2" class="w-4 h-4 text-indigo-600"></i>
+          <h2 id="shareModalTitle" class="text-base font-bold text-slate-900">แชร์พอร์ตโฟลิโอ (Read-Only)</h2>
+        </div>
+        <button type="button" data-close-modal="shareModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-5">
+        <div>
+          <label id="lblShareScope" class="block text-xs font-semibold text-slate-700 mb-2">เลือกพอร์ตโฟลิโอที่ต้องการแชร์</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-share-scope="meedee" class="share-scope-btn px-3 py-2 rounded-xl border text-xs font-medium transition-all cursor-pointer">น้องมีดี</button>
+            <button type="button" data-share-scope="podee" class="share-scope-btn px-3 py-2 rounded-xl border text-xs font-medium transition-all cursor-pointer">น้องพอดี</button>
+            <button type="button" data-share-scope="both" class="share-scope-btn px-3 py-2 rounded-xl border text-xs font-medium transition-all cursor-pointer">ทั้ง 2 คน</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span id="lblShareLinkTitle" class="text-xs font-semibold text-slate-800">ลิงก์สำหรับผู้เข้าชม (Read-Only URL)</span>
+            <span id="lblShareLinkBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">อ่านได้อย่างเดียว</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="shareLinkInput" type="text" readonly
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-600 font-mono focus:outline-none" />
+            <button id="btnCopyShareLink" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shrink-0 cursor-pointer">
+              คัดลอก
+            </button>
+          </div>
+          <p id="lblShareLinkHint" class="text-[11px] text-slate-500 leading-relaxed">
+            เมื่อนำเว็บแอปนี้ขึ้นโฮสต์ออนไลน์ (เช่น Firebase หรือ Vercel) การเปิดลิงก์นี้จะเข้าสู่โหมด Read-Only โดยอัตโนมัติ
+          </p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/70 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="file-down" class="w-4 h-4 text-indigo-600 mt-0.5 shrink-0"></i>
+            <div class="space-y-1">
+              <p id="lblExportHtmlTitle" class="text-xs font-semibold text-indigo-950">ส่งออกไฟล์พอร์ตโฟลิโอ Read-Only (.html)</p>
+              <p id="lblExportHtmlDesc" class="text-[11px] text-indigo-900/80 leading-relaxed">
+                รวมรูปโปรไฟล์และเกียรติบัตรทั้งหมดไว้ในไฟล์เดียว ส่งทาง LINE / อีเมล ให้คุณครูหรือญาติเปิดดูได้ทันทีโดยแก้ไขไม่ได้
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btnDownloadReadonlyHtml" type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span id="lblBtnDownloadHtml">ดาวน์โหลดไฟล์ Read-Only</span>
+            </button>
+            <button id="btnPreviewReadonly" type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 cursor-pointer">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span id="lblBtnPreviewReadonly">ลองดูมุมมอง Read-Only</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Settings & Backup Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="settingsModalTitle" class="text-base font-bold text-slate-900">ตั้งค่า Admin & สำรองข้อมูล</h2>
+        <button type="button" data-close-modal="settingsModal" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-5">
+        <div class="space-y-2">
+          <label id="lblPinSetting" class="block text-xs font-semibold text-slate-800">รหัส PIN สำหรับสลับกลับโหมด Admin (ไม่บังคับ)</label>
+          <div class="flex gap-2">
+            <input id="adminPinInput" type="password" maxlength="6" placeholder="ตั้งรหัส 4-6 หลัก"
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            <button id="btnSavePin" type="button"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">บันทึก</button>
+          </div>
+          <p id="lblPinHint" class="text-[11px] text-slate-500">หากตั้งรหัสไว้ เวลาอยู่ในโหมด Read-Only จะต้องกรอก PIN ก่อนจึงจะกลับมาแก้ไขได้</p>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 space-y-2.5">
+          <p id="lblBackupTitle" class="text-xs font-semibold text-slate-800">สำรอง / กู้คืนข้อมูลทั้งหมด (JSON)</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnExportJson" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span id="lblExportJson">ส่งออกไฟล์สำรอง</span>
+            </button>
+            <label for="importJsonInput"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span id="lblImportJson">นำเข้าไฟล์สำรอง</span>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <p id="lblClearSampleTitle" class="text-xs font-semibold text-slate-800">ลบเฉพาะข้อมูลตัวอย่าง</p>
+            <p id="lblClearSampleDesc" class="text-[11px] text-slate-500">ลบรายการที่มีป้าย "ข้อมูลตัวอย่าง" ออกทั้งหมด</p>
+          </div>
+          <button id="btnClearSamples" type="button"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 cursor-pointer">
+            ลบตัวอย่าง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. PIN Unlock Modal -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xs p-6 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 id="pinModalTitle" class="text-sm font-bold text-slate-900">กรอกรหัส PIN ผู้ดูแลระบบ</h3>
+        <p id="pinModalDesc" class="text-xs text-slate-500 mt-1">เพื่อเข้าสู่โหมด Admin สำหรับแก้ไขข้อมูล</p>
+      </div>
+      <input id="pinVerifyInput" type="password" maxlength="6" placeholder="••••"
+        class="w-full text-center tracking-widest text-lg font-bold px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+      <p id="pinErrorMsg" class="hidden text-xs text-rose-600 font-medium">รหัส PIN ไม่ถูกต้อง</p>
+      <div class="flex gap-2">
+        <button id="btnCancelPin" type="button" data-close-modal="pinModal" class="flex-1 py-2 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">ยกเลิก</button>
+        <button id="btnConfirmPin" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Delete Confirm Modal -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xs p-6 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 id="deleteModalTitle" class="text-sm font-bold text-slate-900">ยืนยันการลบผลงาน?</h3>
+        <p id="deleteTargetName" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <div class="flex gap-2">
+        <button id="btnCancelDelete" type="button" data-close-modal="deleteModal" class="flex-1 py-2 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 cursor-pointer">ยกเลิก</button>
+        <button id="btnConfirmDelete" type="button" class="flex-1 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">ลบรายการ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-medium shadow-lg transition-all">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'meedee_podee_portfolio_v2';
+      const LEGACY_STORAGE_KEY = 'meedee_podee_portfolio_v1';
+
+      const I18N = {
+        th: {
+          pageTitle: 'พอร์ตโฟลิโอผลงาน — น้องมีดี & น้องพอดี',
+          brandSubtitle: 'แฟ้มสะสมผลงาน น้องมีดี & น้องพอดี',
+          adminMode: 'โหมด Admin',
+          readonlyMode: 'โหมด Read-Only',
+          shareReadonly: 'แชร์ Read-Only',
+          readonlyBanner: 'กำลังแสดงผลใน <strong>โหมดผู้เข้าชม (Read-Only)</strong> — สามารถอ่านและดูเกียรติบัตรได้เท่านั้น ไม่สามารถแก้ไขข้อมูลได้',
+          exitReadonly: 'สลับกลับโหมด Admin',
+          printPdf: 'พิมพ์ / PDF',
+          addAchievement: 'เพิ่มผลงานใหม่',
+          editAchievement: 'แก้ไขผลงาน',
+          editProfile: 'แก้ไขโปรไฟล์ / รูปภาพ',
+          searchPlaceholder: 'ค้นหาชื่อผลงาน, รายการแข่งขัน, รางวัล...',
+          allYears: 'ทุกปี',
+          timelineYearly: 'ไทม์ไลน์ (รายปี)',
+          gallery: 'แกลเลอรี',
+          footerLeft: 'แฟ้มสะสมผลงานส่วนตัว (Portfolio) — น้องมีดี & น้องพอดี',
+          footerRight: 'ข้อมูลบันทึกไว้ในเบราว์เซอร์เครื่องนี้ · สามารถสำรองข้อมูลหรือส่งออกไฟล์ Read-Only ได้ตลอดเวลา',
+          ageUnit: 'ขวบ',
+          ageYearsUnit: 'ปี',
+          agePrefix: 'อายุ',
+          birthdateLabel: 'วันเกิด',
+          schoolFallback: 'ยังไม่ได้ระบุโรงเรียน',
+          kpiTotal: 'ผลงานทั้งหมด',
+          kpiItems: 'รายการ',
+          kpiMedals: 'เหรียญรางวัล / ชนะเลิศ',
+          kpiAwards: 'รางวัล',
+          kpiCerts: 'แนบเกียรติบัตร/รูปแล้ว',
+          kpiYears: 'ปีที่บันทึกผลงาน',
+          sampleBadge: 'ข้อมูลตัวอย่าง',
+          noImageReadonly: 'ไม่มีรูปแนบ',
+          noImageAdmin: 'คลิกแก้ไขเพื่อแนบรูปเกียรติบัตร',
+          viewDetails: 'ดูรายละเอียด',
+          photosUnit: 'รูป',
+          morePhotos: 'รูปภาพ',
+          recordedCount: 'ผลงานที่บันทึกไว้',
+          emptyTitle: 'ยังไม่มีผลงานที่ตรงกับเงื่อนไข',
+          emptySub: 'ลองล้างตัวกรอง หรือเพิ่มผลงานใหม่ของ',
+          yearHeading: (ceYear) => `พ.ศ. ${ceYear + 543}`,
+          yearShort: (ceYear) => `${ceYear + 543}`,
+          yearPrefix: 'พ.ศ.',
+          // Modals
+          lblAchChild: 'เจ้าของผลงาน',
+          lblAchCategory: 'หมวดหมู่ผลงาน',
+          lblAchTitle: 'ชื่อผลงาน / รายการแข่งขัน *',
+          phAchTitle: 'เช่น ตัวแทนโรงเรียนแข่งขัน Young Speech Contest',
+          lblAchDate: 'วันที่ได้รับ *',
+          lblAchAward: 'ระดับรางวัล',
+          lblAchOrg: 'หน่วยงานผู้จัด / โรงเรียน',
+          phAchOrg: 'เช่น โรงเรียน, สมาคมภาษาอังกฤษแห่งประเทศไทย',
+          lblAchDesc: 'รายละเอียด / บันทึกความประทับใจ',
+          phAchDesc: 'เล่าที่มาของผลงาน การเตรียมตัว หรือความภาคภูมิใจ...',
+          lblAchImages: 'อัปโหลดรูปภาพ / เกียรติบัตร / เหรียญรางวัล',
+          lblLocalUpload: 'อัปโหลดจากเครื่อง (Local Drive)',
+          lblLocalUploadSub: 'JPG, PNG, WebP (เลือกได้หลายรูป)',
+          lblGdriveUpload: 'นำเข้าจาก Google Drive',
+          lblGdriveUploadSub: 'วางลิงก์ไฟล์รูป/เกียรติบัตรจาก Drive',
+          cancel: 'ยกเลิก',
+          saveAchievement: 'บันทึกผลงาน',
+          profModalTitle: 'แก้ไขโปรไฟล์ส่วนตัว',
+          lblProfLocalUpload: 'อัปโหลดจากเครื่อง',
+          lblProfGdriveUpload: 'Google Drive',
+          removePhoto: 'ลบรูปภาพ (ใช้ตัวอักษรย่อ)',
+          lblProfNickTh: 'ชื่อเล่น (ภาษาไทย) *',
+          lblProfNickEn: 'Nickname (English)',
+          lblProfBirthdate: 'วันเกิด (คำนวณอายุอัตโนมัติ) *',
+          lblProfFullName: 'ชื่อ-นามสกุล',
+          lblProfSchool: 'โรงเรียน',
+          lblProfGrade: 'ระดับชั้น',
+          lblProfBio: 'แนะนำตัว / เป้าหมาย (TH)',
+          lblProfBioEn: 'About / Bio (English - ไม่บังคับ)',
+          lblProfInterests: 'ความสนใจ / ทักษะเด่น (คั่นด้วยเครื่องหมายจุลภาค ,)',
+          saveProfile: 'บันทึกโปรไฟล์',
+          gdriveModalTitle: 'นำเข้ารูปภาพจาก Google Drive',
+          gdriveTipTitle: 'วิธีนำเข้าไฟล์จาก Google Drive:',
+          gdriveTipBody: '1. เปิดไฟล์รูปภาพหรือเกียรติบัตรใน Google Drive แล้วตั้งค่าแชร์เป็น <strong>"ทุกคนที่มีลิงก์ (Anyone with the link)"</strong><br/>2. คัดลอกลิงก์มาวางด้านล่าง แล้วกด <strong>นำเข้ารูปภาพ</strong>',
+          lblGdriveUrl: 'ลิงก์ Google Drive *',
+          lblGdriveName: 'ชื่อรูปภาพ / คำอธิบาย (ไม่บังคับ)',
+          btnConfirmGdrive: 'นำเข้ารูปภาพ',
+          gdriveInvalidUrl: 'ไม่พบรหัสไฟล์ในลิงก์ Google Drive กรุณาวางลิงก์แชร์จาก Google Drive ที่ถูกต้อง',
+          gdrivePreviewOk: 'โหลดตัวอย่างรูปจาก Google Drive สำเร็จ',
+          gdrivePreviewErr: 'ไม่สามารถแสดงตัวอย่างรูปได้ (ตรวจสอบว่าตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์" แล้ว)',
+          shareModalTitle: 'แชร์พอร์ตโฟลิโอ (Read-Only)',
+          lblShareScope: 'เลือกพอร์ตโฟลิโอที่ต้องการแชร์',
+          bothKids: 'ทั้ง 2 คน',
+          lblShareLinkTitle: 'ลิงก์สำหรับผู้เข้าชม (Read-Only URL)',
+          lblShareLinkBadge: 'อ่านได้อย่างเดียว',
+          copy: 'คัดลอก',
+          lblShareLinkHint: 'เมื่อนำเว็บแอปนี้ขึ้นโฮสต์ออนไลน์ (เช่น Firebase หรือ Vercel) การเปิดลิงก์นี้จะเข้าสู่โหมด Read-Only ตามภาษาที่เลือกโดยอัตโนมัติ',
+          lblExportHtmlTitle: 'ส่งออกไฟล์พอร์ตโฟลิโอ Read-Only (.html)',
+          lblExportHtmlDesc: 'รวมรูปโปรไฟล์และเกียรติบัตรทั้งหมดไว้ในไฟล์เดียว ส่งทาง LINE / อีเมล ให้คุณครูหรือญาติเปิดดูได้ทันทีโดยแก้ไขไม่ได้',
+          lblBtnDownloadHtml: 'ดาวน์โหลดไฟล์ Read-Only',
+          lblBtnPreviewReadonly: 'ลองดูมุมมอง Read-Only',
+          settingsModalTitle: 'ตั้งค่า Admin & สำรองข้อมูล',
+          lblPinSetting: 'รหัส PIN สำหรับสลับกลับโหมด Admin (ไม่บังคับ)',
+          save: 'บันทึก',
+          lblPinHint: 'หากตั้งรหัสไว้ เวลาอยู่ในโหมด Read-Only จะต้องกรอก PIN ก่อนจึงจะกลับมาแก้ไขได้',
+          lblBackupTitle: 'สำรอง / กู้คืนข้อมูลทั้งหมด (JSON)',
+          lblExportJson: 'ส่งออกไฟล์สำรอง',
+          lblImportJson: 'นำเข้าไฟล์สำรอง',
+          lblClearSampleTitle: 'ลบเฉพาะข้อมูลตัวอย่าง',
+          lblClearSampleDesc: 'ลบรายการที่มีป้าย "ข้อมูลตัวอย่าง" ออกทั้งหมด',
+          btnClearSamples: 'ลบตัวอย่าง',
+          pinModalTitle: 'กรอกรหัส PIN ผู้ดูแลระบบ',
+          pinModalDesc: 'เพื่อเข้าสู่โหมด Admin สำหรับแก้ไขข้อมูล',
+          pinError: 'รหัส PIN ไม่ถูกต้อง',
+          confirm: 'ยืนยัน',
+          deleteModalTitle: 'ยืนยันการลบผลงาน?',
+          deleteConfirm: 'ลบรายการ',
+          detailImagesTitle: 'รูปภาพ / เกียรติบัตร',
+          detailNoImages: 'ยังไม่มีรูปภาพหรือเกียรติบัตรแนบในรายการนี้',
+          driveBadge: 'Google Drive',
+          calculatedAgeHint: (y, m) => `อายุปัจจุบันที่คำนวณได้: ${y} ขวบ${m > 0 ? ` ${m} เดือน` : ''}`,
+          toastSavedAch: 'บันทึกผลงานเรียบร้อยแล้ว',
+          toastAddedAch: 'เพิ่มผลงานใหม่เรียบร้อยแล้ว',
+          toastSavedProf: 'อัปเดตโปรไฟล์เรียบร้อยแล้ว',
+          toastDeleted: 'ลบผลงานเรียบร้อยแล้ว',
+          toastCopied: 'คัดลอกลิงก์ Read-Only แล้ว',
+          toastDownloadedHtml: 'ดาวน์โหลดไฟล์พอร์ตโฟลิโอ Read-Only เรียบร้อยแล้ว',
+          toastAdminMode: 'เข้าสู่โหมด Admin แล้ว',
+          toastReadonlyMode: 'สลับเป็นโหมดผู้เข้าชม (Read-Only)',
+          toastGdriveAdded: 'นำเข้ารูปจาก Google Drive เรียบร้อยแล้ว',
+          lblAchYoutube: 'ลิงก์วิดีโอ YouTube ผลงาน (ไม่บังคับ)',
+          phAchYoutube: 'https://www.youtube.com/watch?v=... หรือ https://youtu.be/...',
+          ytValidHint: 'ตรวจพบวิดีโอ YouTube พร้อมเล่นในหน้าแอป',
+          ytInvalidHint: 'ลิงก์ไม่ถูกต้อง กรุณาวางลิงก์ YouTube เช่น youtube.com/watch?v=... หรือ youtu.be/...',
+          watchVideo: 'ดูวิดีโอ',
+          videoBadge: 'วิดีโอ YouTube',
+          detailVideoTitle: 'วิดีโอผลงาน (YouTube)'
+        },
+        en: {
+          pageTitle: 'Kids Portfolio — Meedee & Podee',
+          brandSubtitle: 'Achievement Portfolio · Meedee & Podee',
+          adminMode: 'Admin Mode',
+          readonlyMode: 'Read-Only',
+          shareReadonly: 'Share Read-Only',
+          readonlyBanner: 'Viewing in <strong>Read-Only Mode</strong> — visitors can browse profiles and certificates but cannot edit.',
+          exitReadonly: 'Switch to Admin',
+          printPdf: 'Print / PDF',
+          addAchievement: 'Add Achievement',
+          editAchievement: 'Edit Achievement',
+          editProfile: 'Edit Profile / Photo',
+          searchPlaceholder: 'Search achievements, contests, awards...',
+          allYears: 'All Years',
+          timelineYearly: 'Timeline (Yearly)',
+          gallery: 'Gallery',
+          footerLeft: 'Personal Achievement Portfolio — Meedee & Podee',
+          footerRight: 'Saved locally in your browser · Export JSON backup or Read-Only HTML anytime',
+          ageUnit: 'yrs',
+          ageYearsUnit: 'yrs',
+          agePrefix: 'Age',
+          birthdateLabel: 'Birthdate',
+          schoolFallback: 'School not specified',
+          kpiTotal: 'Total Achievements',
+          kpiItems: 'items',
+          kpiMedals: 'Medals / Winners',
+          kpiAwards: 'awards',
+          kpiCerts: 'With Certificates',
+          kpiYears: 'Years Recorded',
+          sampleBadge: 'Sample',
+          noImageReadonly: 'No image attached',
+          noImageAdmin: 'Edit to attach certificate or photo',
+          viewDetails: 'View Details',
+          photosUnit: 'photos',
+          morePhotos: 'photos',
+          recordedCount: 'achievements recorded',
+          emptyTitle: 'No matching achievements',
+          emptySub: 'Try clearing filters or add a new achievement for',
+          yearHeading: (ceYear) => `${ceYear}`,
+          yearShort: (ceYear) => `${ceYear}`,
+          yearPrefix: '',
+          // Modals
+          lblAchChild: 'Child',
+          lblAchCategory: 'Category',
+          lblAchTitle: 'Achievement / Competition Title *',
+          phAchTitle: 'e.g. School Representative — Young Speech Contest',
+          lblAchDate: 'Date Achieved *',
+          lblAchAward: 'Award Level',
+          lblAchOrg: 'Organizer / School',
+          phAchOrg: 'e.g. School, English Association',
+          lblAchDesc: 'Description / Reflection',
+          phAchDesc: 'Share the story, preparation, or proud moments...',
+          lblAchImages: 'Upload Photos / Certificates / Medals',
+          lblLocalUpload: 'Upload from Local Drive',
+          lblLocalUploadSub: 'JPG, PNG, WebP (multiple files)',
+          lblGdriveUpload: 'Import from Google Drive',
+          lblGdriveUploadSub: 'Paste Google Drive share link',
+          cancel: 'Cancel',
+          saveAchievement: 'Save Achievement',
+          profModalTitle: 'Edit Profile',
+          lblProfLocalUpload: 'Local Drive',
+          lblProfGdriveUpload: 'Google Drive',
+          removePhoto: 'Remove photo (use monogram)',
+          lblProfNickTh: 'Nickname (Thai) *',
+          lblProfNickEn: 'Nickname (English)',
+          lblProfBirthdate: 'Birthdate (Auto-calculates Age) *',
+          lblProfFullName: 'Full Name',
+          lblProfSchool: 'School',
+          lblProfGrade: 'Grade / Year',
+          lblProfBio: 'Bio / Goals (Thai)',
+          lblProfBioEn: 'About / Bio (English)',
+          lblProfInterests: 'Interests / Skills (comma-separated)',
+          saveProfile: 'Save Profile',
+          gdriveModalTitle: 'Import Image from Google Drive',
+          gdriveTipTitle: 'How to import from Google Drive:',
+          gdriveTipBody: '1. Open your photo or certificate in Google Drive and set sharing to <strong>"Anyone with the link"</strong>.<br/>2. Paste the share link below and click <strong>Import Image</strong>.',
+          lblGdriveUrl: 'Google Drive Share Link *',
+          lblGdriveName: 'Image Title / Caption (Optional)',
+          btnConfirmGdrive: 'Import Image',
+          gdriveInvalidUrl: 'Could not find a valid Google Drive file ID. Please paste a valid Google Drive share link.',
+          gdrivePreviewOk: 'Google Drive image preview loaded successfully',
+          gdrivePreviewErr: 'Preview failed — make sure the file is shared as "Anyone with the link".',
+          shareModalTitle: 'Share Portfolio (Read-Only)',
+          lblShareScope: 'Select Portfolio to Share',
+          bothKids: 'Both Kids',
+          lblShareLinkTitle: 'Visitor Link (Read-Only URL)',
+          lblShareLinkBadge: 'Read-Only',
+          copy: 'Copy',
+          lblShareLinkHint: 'Once hosted online (e.g. Firebase or Vercel), opening this link automatically launches Read-Only mode in the selected language.',
+          lblExportHtmlTitle: 'Export Standalone Read-Only File (.html)',
+          lblExportHtmlDesc: 'Bundles profile photos and certificates into one read-only file you can share via LINE or email.',
+          lblBtnDownloadHtml: 'Download Read-Only HTML',
+          lblBtnPreviewReadonly: 'Preview Read-Only Mode',
+          settingsModalTitle: 'Admin Settings & Backup',
+          lblPinSetting: 'Admin Unlock PIN (Optional)',
+          save: 'Save',
+          lblPinHint: 'If set, switching back from Read-Only to Admin mode will require this PIN.',
+          lblBackupTitle: 'Backup / Restore All Data (JSON)',
+          lblExportJson: 'Export Backup',
+          lblImportJson: 'Import Backup',
+          lblClearSampleTitle: 'Clear Sample Entries',
+          lblClearSampleDesc: 'Remove all entries marked as "Sample"',
+          btnClearSamples: 'Clear Samples',
+          pinModalTitle: 'Enter Admin PIN',
+          pinModalDesc: 'Unlock Admin Mode to edit portfolio',
+          pinError: 'Incorrect PIN',
+          confirm: 'Confirm',
+          deleteModalTitle: 'Delete Achievement?',
+          deleteConfirm: 'Delete',
+          detailImagesTitle: 'Photos / Certificates',
+          detailNoImages: 'No photos or certificates attached yet.',
+          driveBadge: 'Google Drive',
+          calculatedAgeHint: (y, m) => `Calculated current age: ${y} yrs${m > 0 ? ` ${m} mos` : ''}`,
+          toastSavedAch: 'Achievement updated',
+          toastAddedAch: 'New achievement added',
+          toastSavedProf: 'Profile updated',
+          toastDeleted: 'Achievement deleted',
+          toastCopied: 'Read-Only link copied',
+          toastDownloadedHtml: 'Read-Only HTML downloaded',
+          toastAdminMode: 'Switched to Admin Mode',
+          toastReadonlyMode: 'Switched to Read-Only Mode',
+          toastGdriveAdded: 'Imported image from Google Drive',
+          lblAchYoutube: 'YouTube Video Link (Optional)',
+          phAchYoutube: 'https://www.youtube.com/watch?v=... or https://youtu.be/...',
+          ytValidHint: 'Valid YouTube video ready to play in-app',
+          ytInvalidHint: 'Invalid link — please paste a YouTube URL (youtube.com/watch?v=... or youtu.be/...)',
+          watchVideo: 'Watch Video',
+          videoBadge: 'YouTube Video',
+          detailVideoTitle: 'Achievement Video (YouTube)'
+        }
+      };
+
+      const CATEGORIES = {
+        all: { labelTh: 'ทั้งหมด', labelEn: 'All', icon: 'sparkles', color: 'bg-slate-100 text-slate-700 border-slate-200' },
+        speech: { labelTh: 'การพูด / สุนทรพจน์', labelEn: 'Speech & Debate', icon: 'mic', color: 'bg-violet-50 text-violet-700 border-violet-200' },
+        english: { labelTh: 'ภาษาอังกฤษ', labelEn: 'English', icon: 'globe', color: 'bg-sky-50 text-sky-700 border-sky-200' },
+        academic: { labelTh: 'รางวัลเรียนดี / วิชาการ', labelEn: 'Academic Honors', icon: 'graduation-cap', color: 'bg-amber-50 text-amber-800 border-amber-200' },
+        activity: { labelTh: 'กิจกรรม / ดนตรี / กีฬา', labelEn: 'Arts & Activities', icon: 'palette', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        other: { labelTh: 'ผลงานอื่น ๆ', labelEn: 'Other', icon: 'star', color: 'bg-rose-50 text-rose-700 border-rose-200' }
+      };
+
+      const AWARDS = [
+        { key: 'ตัวแทนโรงเรียน', en: 'School Representative', style: 'bg-indigo-100 text-indigo-800' },
+        { key: 'รางวัลชนะเลิศ', en: 'First Prize / Winner', style: 'bg-amber-100 text-amber-900' },
+        { key: 'เหรียญทอง', en: 'Gold Medal', style: 'bg-yellow-100 text-yellow-900' },
+        { key: 'เหรียญเงิน', en: 'Silver Medal', style: 'bg-slate-200 text-slate-800' },
+        { key: 'เหรียญทองแดง', en: 'Bronze Medal', style: 'bg-orange-100 text-orange-900' },
+        { key: 'รางวัลเรียนดี', en: 'Academic Excellence', style: 'bg-emerald-100 text-emerald-800' },
+        { key: 'เกียรติบัตร', en: 'Certificate', style: 'bg-sky-100 text-sky-800' },
+        { key: 'ชมเชย / เข้าร่วม', en: 'Honorable Mention / Participation', style: 'bg-purple-100 text-purple-800' }
+      ];
+
+      const DEFAULT_DATA = {
+        lang: 'th',
+        adminPin: '',
+        children: {
+          meedee: {
+            id: 'meedee',
+            nickname: 'น้องมีดี',
+            nicknameEn: 'Meedee',
+            fullName: '',
+            birthdate: '2015-05-15',
+            school: 'ระบุชื่อโรงเรียนในโหมด Admin',
+            grade: 'ประถมศึกษาตอนปลาย',
+            bio: 'แฟ้มสะสมผลงานและการเรียนรู้ของน้องมีดี รวบรวมประสบการณ์ด้านการพูด ภาษาอังกฤษ และรางวัลทางวิชาการ',
+            bioEn: 'Personal achievement portfolio of Meedee, highlighting public speaking, English competitions, and academic honors.',
+            interests: ['Public Speaking', 'English', 'Reading', 'Academics'],
+            theme: 'indigo',
+            photoDataUrl: ''
+          },
+          podee: {
+            id: 'podee',
+            nickname: 'น้องพอดี',
+            nicknameEn: 'Podee',
+            fullName: '',
+            birthdate: '2017-05-15',
+            school: 'ระบุชื่อโรงเรียนในโหมด Admin',
+            grade: 'ประถมศึกษาตอนต้น',
+            bio: 'แฟ้มสะสมผลงานและการเติบโตของน้องพอดี บันทึกทุกก้าวแห่งความภูมิใจทั้งด้านภาษา การเรียน และกิจกรรม',
+            bioEn: 'Personal achievement portfolio of Podee, capturing milestones in English competitions, academic excellence, and creative activities.',
+            interests: ['English', 'Arts & Activities', 'Storytelling'],
+            theme: 'rose',
+            photoDataUrl: ''
+          }
+        },
+        achievements: [
+          {
+            id: 'sample-1',
+            childId: 'meedee',
+            title: 'ตัวแทนโรงเรียนแข่งขัน Young Speech Contest',
+            category: 'speech',
+            date: '2026-10-15',
+            awardLevel: 'ตัวแทนโรงเรียน',
+            organizer: 'ระดับโรงเรียน / เขตพื้นที่',
+            description: 'ได้รับคัดเลือกเป็นตัวแทนของโรงเรียนเข้าร่วมการแข่งขันพูดสุนทรพจน์ภาษาอังกฤษ Young Speech Contest ฝึกซ้อมการเรียบเรียงบทพูดและการสื่อสารบนเวทีอย่างมั่นใจ',
+            images: [],
+            isSample: true
+          },
+          {
+            id: 'sample-2',
+            childId: 'meedee',
+            title: 'การสอบแข่งขันวัดระดับภาษาอังกฤษประจำปี',
+            category: 'english',
+            date: '2025-11-20',
+            awardLevel: 'เหรียญทอง',
+            organizer: 'โครงการสอบแข่งขันภาษาอังกฤษ',
+            description: 'สอบแข่งขันทักษะการอ่าน คำศัพท์ และไวยากรณ์ภาษาอังกฤษ ได้รับรางวัลเหรียญทองพร้อมเกียรติบัตร (สามารถคลิกแก้ไขเพื่ออัปโหลดรูปเหรียญและเกียรติบัตรจริงได้เลย)',
+            images: [],
+            isSample: true
+          },
+          {
+            id: 'sample-3',
+            childId: 'meedee',
+            title: 'รางวัลนักเรียนเรียนดี ประจำปีการศึกษา',
+            category: 'academic',
+            date: '2025-03-10',
+            awardLevel: 'รางวัลเรียนดี',
+            organizer: 'โรงเรียน',
+            description: 'ได้รับเกียรติบัตรรางวัลเรียนดีจากผลการเรียนยอดเยี่ยมและความตั้งใจเรียนตลอดปีการศึกษา',
+            images: [],
+            isSample: true
+          },
+          {
+            id: 'sample-4',
+            childId: 'podee',
+            title: 'การสอบแข่งขันภาษาอังกฤษ ระดับประถมต้น',
+            category: 'english',
+            date: '2026-09-12',
+            awardLevel: 'เหรียญเงิน',
+            organizer: 'โครงการแข่งขันทักษะภาษาอังกฤษ',
+            description: 'เข้าร่วมสอบแข่งขันภาษาอังกฤษและได้รับรางวัลเหรียญเงินพร้อมเกียรติบัตร (คลิกแก้ไขเพื่อใส่ชื่อรายการจริงและอัปโหลดรูปเกียรติบัตร)',
+            images: [],
+            isSample: true
+          },
+          {
+            id: 'sample-5',
+            childId: 'podee',
+            title: 'รางวัลเรียนดีและมารยาทงาม ประจำปีการศึกษา',
+            category: 'academic',
+            date: '2025-03-10',
+            awardLevel: 'รางวัลเรียนดี',
+            organizer: 'โรงเรียน',
+            description: 'ได้รับเกียรติบัตรเชิดชูเกียรติด้านผลการเรียนและความประพฤติดีในโรงเรียน',
+            images: [],
+            isSample: true
+          }
+        ]
+      };
+
+      // State
+      let state = loadData();
+      let activeChildId = 'meedee';
+      let isReadOnly = false;
+      let viewMode = 'timeline'; // 'timeline' | 'grid'
+      let selectedCategory = 'all';
+      let selectedYear = 'all'; // CE year string or 'all'
+      let searchQuery = '';
+      let shareScope = 'meedee';
+      let pendingAchImages = [];
+      let pendingProfPhoto = '';
+      let pendingDeleteId = null;
+      let gdriveTarget = 'achievement'; // 'achievement' | 'profile'
+
+      function t(key) {
+        const dict = I18N[state.lang] || I18N.th;
+        return dict[key] !== undefined ? dict[key] : I18N.th[key];
+      }
+
+      function getChildDisplayName(child) {
+        if (state.lang === 'en' && child.nicknameEn) return child.nicknameEn;
+        return child.nickname;
+      }
+
+      function getChildBio(child) {
+        if (state.lang === 'en' && child.bioEn) return child.bioEn;
+        return child.bio || '';
+      }
+
+      function getChildFullName(child) {
+        if (state.lang === 'en' && child.fullNameEn) return child.fullNameEn;
+        return child.fullName || child.fullNameEn || '';
+      }
+
+      function getChildSchool(child) {
+        if (state.lang === 'en' && child.schoolEn) return child.schoolEn;
+        return child.school || child.schoolEn || '';
+      }
+
+      function getChildGrade(child) {
+        if (state.lang === 'en' && child.gradeEn) return child.gradeEn;
+        return child.grade || child.gradeEn || '';
+      }
+
+      function getCategoryLabel(catKey) {
+        const cat = CATEGORIES[catKey] || CATEGORIES.other;
+        return state.lang === 'en' ? cat.labelEn : cat.labelTh;
+      }
+
+      function getAwardObj(awardKey) {
+        return AWARDS.find((a) => a.key === awardKey) || { key: awardKey, en: awardKey, style: 'bg-slate-100 text-slate-700' };
+      }
+
+      function getAwardLabel(awardKey) {
+        const obj = getAwardObj(awardKey);
+        return state.lang === 'en' ? obj.en : obj.key;
+      }
+
+      function calculateAgeParts(birthdateStr, refDate = new Date()) {
+        if (!birthdateStr) return { years: 0, months: 0 };
+        const parts = birthdateStr.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return { years: 0, months: 0 };
+        const [by, bm, bd] = parts;
+        const ry = refDate.getFullYear();
+        const rm = refDate.getMonth() + 1;
+        const rd = refDate.getDate();
+
+        let years = ry - by;
+        let months = rm - bm;
+        if (rd < bd) months -= 1;
+        if (months < 0) {
+          years -= 1;
+          months += 12;
+        }
+        return { years: Math.max(0, years), months: Math.max(0, months) };
+      }
+
+      function getItemYearCE(item) {
+        if (item.date && /^\d{4}/.test(item.date)) {
+          return parseInt(item.date.slice(0, 4), 10);
+        }
+        return new Date().getFullYear();
+      }
+
+      function formatDisplayDate(dateStr) {
+        if (!dateStr) return '-';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        const ceYear = parseInt(parts[0], 10);
+        const mIdx = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        if (state.lang === 'en') {
+          const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          return `${monthsEn[mIdx] || ''} ${d}, ${ceYear}`;
+        }
+        const monthsTh = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+        return `${d} ${monthsTh[mIdx] || ''} ${ceYear + 543}`;
+      }
+
+      function parseGoogleDriveFileId(url) {
+        if (!url) return null;
+        const trimmed = url.trim();
+        const patterns = [
+          /\/file\/d\/([a-zA-Z0-9_-]{10,})/,
+          /[?&]id=([a-zA-Z0-9_-]{10,})/,
+          /googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/,
+          /\/d\/([a-zA-Z0-9_-]{10,})/
+        ];
+        for (const re of patterns) {
+          const m = trimmed.match(re);
+          if (m && m[1]) return m[1];
+        }
+        return null;
+      }
+
+      function buildGoogleDriveImageUrl(fileId) {
+        return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`;
+      }
+
+      function parseYouTubeVideoId(url) {
+        if (!url) return null;
+        const trimmed = String(url).trim();
+        const patterns = [
+          /(?:youtube\.com\/watch\?[^#]*v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube-nocookie\.com\/embed\/)([a-zA-Z0-9_-]{11})/
+        ];
+        for (const re of patterns) {
+          const m = trimmed.match(re);
+          if (m && m[1]) return m[1];
+        }
+        return null;
+      }
+
+      function buildYouTubeEmbedUrl(videoId) {
+        return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&playsinline=1`;
+      }
+
+      function buildYouTubeThumbUrl(videoId) {
+        return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+      }
+
+      function applyUrlParams() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const hash = window.location.hash || '';
+          if (params.get('mode') === 'readonly' || hash.includes('readonly')) {
+            isReadOnly = true;
+          }
+          const c = params.get('child');
+          if (c && state.children[c]) {
+            activeChildId = c;
+          } else if (hash.includes('podee')) {
+            activeChildId = 'podee';
+          }
+          const l = params.get('lang');
+          if (l === 'en' || l === 'th') {
+            state.lang = l;
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function migrateData(parsed) {
+        if (!parsed.lang) parsed.lang = 'th';
+        ['meedee', 'podee'].forEach((id) => {
+          const c = parsed.children[id];
+          if (!c) return;
+          if (!c.nicknameEn) c.nicknameEn = id === 'meedee' ? 'Meedee' : 'Podee';
+          if (!c.birthdate) {
+            const fallbackAge = c.age || (id === 'meedee' ? 11 : 9);
+            const approxYear = new Date().getFullYear() - fallbackAge;
+            c.birthdate = `${approxYear}-05-15`;
+          }
+          if (c.bioEn === undefined) c.bioEn = DEFAULT_DATA.children[id].bioEn;
+        });
+        return parsed;
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.children && Array.isArray(parsed.achievements)) {
+              return migrateData(parsed);
+            }
+          }
+        } catch (e) {
+          // ignore storage errors
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast(state.lang === 'en' ? 'Browser storage is full. Please export JSON backup.' : 'พื้นที่จัดเก็บในเบราว์เซอร์เต็ม แนะนำให้ส่งออกไฟล์สำรอง (JSON)');
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }, 3000);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function compressImageFile(file, maxDim = 1000, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function getChildAchievements(childId) {
+        return state.achievements
+          .filter((a) => a.childId === childId)
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      }
+
+      function getFilteredAchievements() {
+        const list = getChildAchievements(activeChildId);
+        return list.filter((a) => {
+          if (selectedCategory !== 'all' && a.category !== selectedCategory) return false;
+          if (selectedYear !== 'all' && String(getItemYearCE(a)) !== String(selectedYear)) return false;
+          if (searchQuery.trim()) {
+            const q = searchQuery.trim().toLowerCase();
+            const hay = `${a.title} ${a.organizer} ${a.awardLevel} ${getAwardLabel(a.awardLevel)} ${a.description}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderStaticTranslations() {
+        document.documentElement.lang = state.lang;
+        document.title = t('pageTitle');
+
+        // Lang toggle styles
+        const btnTh = document.getElementById('btnLangTh');
+        const btnEn = document.getElementById('btnLangEn');
+        if (state.lang === 'th') {
+          btnTh.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer';
+          btnEn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition-all cursor-pointer';
+        } else {
+          btnEn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer';
+          btnTh.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition-all cursor-pointer';
+        }
+
+        document.getElementById('brandSubtitle').textContent = t('brandSubtitle');
+        document.getElementById('shareBtnLabel').textContent = t('shareReadonly');
+        document.getElementById('readonlyBannerText').innerHTML = t('readonlyBanner');
+        document.getElementById('btnExitReadonly').textContent = t('exitReadonly');
+        document.getElementById('printBtnLabel').textContent = t('printPdf');
+        document.getElementById('addAchBtnLabel').textContent = t('addAchievement');
+        document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+        document.getElementById('viewTimelineLabel').textContent = t('timelineYearly');
+        document.getElementById('viewGridLabel').textContent = t('gallery');
+        document.getElementById('footerLeft').textContent = t('footerLeft');
+        document.getElementById('footerRight').textContent = t('footerRight');
+
+        // Achievement modal labels
+        document.getElementById('lblAchChild').textContent = t('lblAchChild');
+        document.getElementById('lblAchCategory').textContent = t('lblAchCategory');
+        document.getElementById('lblAchTitle').textContent = t('lblAchTitle');
+        document.getElementById('achTitle').placeholder = t('phAchTitle');
+        document.getElementById('lblAchDate').textContent = t('lblAchDate');
+        document.getElementById('lblAchAward').textContent = t('lblAchAward');
+        document.getElementById('lblAchOrg').textContent = t('lblAchOrg');
+        document.getElementById('achOrganizer').placeholder = t('phAchOrg');
+        document.getElementById('lblAchDesc').textContent = t('lblAchDesc');
+        document.getElementById('achDesc').placeholder = t('phAchDesc');
+        const ytLabelSpan = document.querySelector('#lblAchYoutube span');
+        if (ytLabelSpan) ytLabelSpan.textContent = t('lblAchYoutube');
+        document.getElementById('achYoutubeUrl').placeholder = t('phAchYoutube');
+        document.getElementById('lblAchImages').textContent = t('lblAchImages');
+        document.getElementById('lblLocalUpload').textContent = t('lblLocalUpload');
+        document.getElementById('lblLocalUploadSub').textContent = t('lblLocalUploadSub');
+        document.getElementById('lblGdriveUpload').textContent = t('lblGdriveUpload');
+        document.getElementById('lblGdriveUploadSub').textContent = t('lblGdriveUploadSub');
+        document.getElementById('btnCancelAch').textContent = t('cancel');
+        document.getElementById('btnSaveAch').textContent = t('saveAchievement');
+
+        // Populate select dropdowns in Achievement modal with current language
+        const childSel = document.getElementById('achChildId');
+        const curChildVal = childSel.value || activeChildId;
+        childSel.innerHTML = ['meedee', 'podee'].map((id) =>
+          `<option value="${id}">${escapeHtml(getChildDisplayName(state.children[id]))}</option>`
+        ).join('');
+        childSel.value = curChildVal;
+
+        const catSel = document.getElementById('achCategory');
+        const curCatVal = catSel.value || 'speech';
+        catSel.innerHTML = Object.keys(CATEGORIES).filter((k) => k !== 'all').map((k) =>
+          `<option value="${k}">${getCategoryLabel(k)}</option>`
+        ).join('');
+        catSel.value = curCatVal;
+
+        const awardSel = document.getElementById('achAward');
+        const curAwardVal = awardSel.value || AWARDS[0].key;
+        awardSel.innerHTML = AWARDS.map((a) =>
+          `<option value="${a.key}">${state.lang === 'en' ? a.en : a.key}</option>`
+        ).join('');
+        awardSel.value = curAwardVal;
+
+        // Profile modal labels
+        document.getElementById('profModalTitle').textContent = t('profModalTitle');
+        document.getElementById('lblProfLocalUpload').textContent = t('lblProfLocalUpload');
+        document.getElementById('lblProfGdriveUpload').textContent = t('lblProfGdriveUpload');
+        document.getElementById('btnRemoveProfPhoto').textContent = t('removePhoto');
+        document.getElementById('lblProfNickTh').textContent = t('lblProfNickTh');
+        document.getElementById('lblProfNickEn').textContent = t('lblProfNickEn');
+        document.getElementById('lblProfBirthdate').textContent = t('lblProfBirthdate');
+        document.getElementById('lblProfFullName').textContent = t('lblProfFullName');
+        document.getElementById('lblProfSchool').textContent = t('lblProfSchool');
+        document.getElementById('lblProfGrade').textContent = t('lblProfGrade');
+        document.getElementById('lblProfBio').textContent = t('lblProfBio');
+        document.getElementById('lblProfBioEn').textContent = t('lblProfBioEn');
+        document.getElementById('lblProfInterests').textContent = t('lblProfInterests');
+        document.getElementById('btnCancelProf').textContent = t('cancel');
+        document.getElementById('btnSaveProf').textContent = t('saveProfile');
+
+        // Google Drive modal labels
+        document.getElementById('gdriveModalTitle').textContent = t('gdriveModalTitle');
+        document.getElementById('gdriveTipTitle').textContent = t('gdriveTipTitle');
+        document.getElementById('gdriveTipBody').innerHTML = t('gdriveTipBody');
+        document.getElementById('lblGdriveUrl').textContent = t('lblGdriveUrl');
+        document.getElementById('lblGdriveName').textContent = t('lblGdriveName');
+        document.getElementById('btnCancelGdrive').textContent = t('cancel');
+        document.getElementById('btnConfirmGdrive').textContent = t('btnConfirmGdrive');
+
+        // Share modal labels
+        document.getElementById('shareModalTitle').textContent = t('shareModalTitle');
+        document.getElementById('lblShareScope').textContent = t('lblShareScope');
+        document.querySelector('[data-share-scope="meedee"]').textContent = getChildDisplayName(state.children.meedee);
+        document.querySelector('[data-share-scope="podee"]').textContent = getChildDisplayName(state.children.podee);
+        document.querySelector('[data-share-scope="both"]').textContent = t('bothKids');
+        document.getElementById('lblShareLinkTitle').textContent = t('lblShareLinkTitle');
+        document.getElementById('lblShareLinkBadge').textContent = t('lblShareLinkBadge');
+        document.getElementById('btnCopyShareLink').textContent = t('copy');
+        document.getElementById('lblShareLinkHint').textContent = t('lblShareLinkHint');
+        document.getElementById('lblExportHtmlTitle').textContent = t('lblExportHtmlTitle');
+        document.getElementById('lblExportHtmlDesc').textContent = t('lblExportHtmlDesc');
+        document.getElementById('lblBtnDownloadHtml').textContent = t('lblBtnDownloadHtml');
+        document.getElementById('lblBtnPreviewReadonly').textContent = t('lblBtnPreviewReadonly');
+
+        // Settings, PIN, Delete modals
+        document.getElementById('settingsModalTitle').textContent = t('settingsModalTitle');
+        document.getElementById('lblPinSetting').textContent = t('lblPinSetting');
+        document.getElementById('btnSavePin').textContent = t('save');
+        document.getElementById('lblPinHint').textContent = t('lblPinHint');
+        document.getElementById('lblBackupTitle').textContent = t('lblBackupTitle');
+        document.getElementById('lblExportJson').textContent = t('lblExportJson');
+        document.getElementById('lblImportJson').textContent = t('lblImportJson');
+        document.getElementById('lblClearSampleTitle').textContent = t('lblClearSampleTitle');
+        document.getElementById('lblClearSampleDesc').textContent = t('lblClearSampleDesc');
+        document.getElementById('btnClearSamples').textContent = t('btnClearSamples');
+        document.getElementById('pinModalTitle').textContent = t('pinModalTitle');
+        document.getElementById('pinModalDesc').textContent = t('pinModalDesc');
+        document.getElementById('pinErrorMsg').textContent = t('pinError');
+        document.getElementById('btnCancelPin').textContent = t('cancel');
+        document.getElementById('btnConfirmPin').textContent = t('confirm');
+        document.getElementById('deleteModalTitle').textContent = t('deleteModalTitle');
+        document.getElementById('btnCancelDelete').textContent = t('cancel');
+        document.getElementById('btnConfirmDelete').textContent = t('deleteConfirm');
+      }
+
+      function renderModeUI() {
+        const btn = document.getElementById('btnToggleMode');
+        const label = document.getElementById('modeLabel');
+        const icon = document.getElementById('modeIcon');
+        const banner = document.getElementById('readonlyBanner');
+
+        if (isReadOnly) {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition-all cursor-pointer';
+          label.textContent = t('readonlyMode');
+          icon.setAttribute('data-lucide', 'eye');
+          banner.classList.remove('hidden');
+          document.querySelectorAll('.admin-only').forEach((el) => el.classList.add('hidden'));
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-all cursor-pointer';
+          label.textContent = t('adminMode');
+          icon.setAttribute('data-lucide', 'shield-check');
+          banner.classList.add('hidden');
+          document.querySelectorAll('.admin-only').forEach((el) => el.classList.remove('hidden'));
+        }
+      }
+
+      function renderChildSwitcher() {
+        const container = document.getElementById('childSwitcher');
+        const ids = ['meedee', 'podee'];
+        container.innerHTML = ids.map((id) => {
+          const child = state.children[id];
+          const count = getChildAchievements(id).length;
+          const age = calculateAgeParts(child.birthdate).years;
+          const displayName = getChildDisplayName(child);
+          const isActive = id === activeChildId;
+          const isIndigo = child.theme === 'indigo';
+          const activeClass = isIndigo
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-rose-500 text-white border-rose-500 shadow-sm';
+          const inactiveClass = 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+          const badgeClass = isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600';
+          const shortInitials = state.lang === 'en'
+            ? displayName.slice(0, 2).toUpperCase()
+            : child.nickname.replace('น้อง', '').slice(0, 2);
+
+          const avatarHtml = child.photoDataUrl
+            ? `<img src="${child.photoDataUrl}" alt="${escapeHtml(displayName)}" class="w-7 h-7 rounded-full object-cover border border-white/60" />`
+            : `<span class="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold ${isActive ? 'bg-white/20 text-white' : (isIndigo ? 'bg-indigo-100 text-indigo-700' : 'bg-rose-100 text-rose-700')}">${escapeHtml(shortInitials)}</span>`;
+
+          return `
+            <button type="button" data-select-child="${id}"
+              class="inline-flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all cursor-pointer shrink-0 ${isActive ? activeClass : inactiveClass}">
+              ${avatarHtml}
+              <span>${escapeHtml(displayName)} (${age} ${t('ageUnit')})</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] ${badgeClass}">${count}</span>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-select-child]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeChildId = btn.getAttribute('data-select-child');
+            selectedYear = 'all';
+            selectedCategory = 'all';
+            renderAll();
+          });
+        });
+      }
+
+      function renderProfileCard() {
+        const child = state.children[activeChildId];
+        const items = getChildAchievements(activeChildId);
+        const isIndigo = child.theme === 'indigo';
+        const displayName = getChildDisplayName(child);
+        const displayBio = getChildBio(child);
+        const ageParts = calculateAgeParts(child.birthdate);
+
+        const medalCount = items.filter((a) => ['เหรียญทอง', 'เหรียญเงิน', 'เหรียญทองแดง', 'รางวัลชนะเลิศ'].includes(a.awardLevel)).length;
+        const certCount = items.filter((a) => a.images && a.images.length > 0).length;
+        const yearsCE = [...new Set(items.map(getItemYearCE))].sort((a, b) => a - b);
+        const formatYearShort = t('yearShort');
+        const yearRangeText = yearsCE.length > 1
+          ? `${formatYearShort(yearsCE[0])}–${formatYearShort(yearsCE[yearsCE.length - 1])}`
+          : (yearsCE.length === 1 ? `${t('yearHeading')(yearsCE[0])}` : '-');
+
+        const gradientBg = isIndigo
+          ? 'from-indigo-600 via-indigo-500 to-sky-500'
+          : 'from-rose-500 via-pink-500 to-amber-400';
+        const tagClass = isIndigo
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-100'
+          : 'bg-rose-50 text-rose-700 border-rose-100';
+
+        const avatarMarkup = child.photoDataUrl
+          ? `<img src="${child.photoDataUrl}" alt="${escapeHtml(displayName)}" class="w-full h-full object-cover" />`
+          : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br ${gradientBg} text-white">
+               <span class="text-xl sm:text-2xl font-bold">${escapeHtml(state.lang === 'en' ? displayName : child.nickname.replace('น้อง', ''))}</span>
+               <span class="text-[10px] opacity-85 mt-0.5">${ageParts.years} ${t('ageUnit')}</span>
+             </div>`;
+
+        const container = document.getElementById('profileCard');
+        container.innerHTML = `
+          <div class="h-24 sm:h-28 bg-gradient-to-r ${gradientBg} relative">
+            <div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(circle at 20% 50%, white 2px, transparent 2px); background-size: 24px 24px;"></div>
+            ${!isReadOnly ? `
+              <button id="btnEditProfile" type="button"
+                class="no-print absolute top-3.5 right-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/95 text-slate-800 hover:bg-white shadow-sm transition-all cursor-pointer">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>${t('editProfile')}</span>
+              </button>
+            ` : ''}
+          </div>
+          <div class="px-5 sm:px-7 pb-6">
+            <div class="flex flex-col sm:flex-row sm:items-start gap-4 mb-4">
+              <div class="relative z-10 -mt-12 sm:-mt-14 w-24 h-24 sm:w-28 sm:h-28 rounded-3xl overflow-hidden border-4 border-white shadow-md bg-white shrink-0">
+                ${avatarMarkup}
+              </div>
+              <div class="flex-1 min-w-0 pt-1 sm:pt-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${escapeHtml(displayName)}</h2>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${tagClass} border">${t('agePrefix')} ${ageParts.years} ${t('ageUnit')}</span>
+                </div>
+                ${getChildFullName(child) ? `<p class="text-sm font-medium text-slate-600 mt-0.5">${escapeHtml(getChildFullName(child))}</p>` : ''}
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1.5">
+                  <span class="inline-flex items-center gap-1"><i data-lucide="cake" class="w-3.5 h-3.5"></i> ${t('birthdateLabel')}: ${formatDisplayDate(child.birthdate)}</span>
+                  <span class="inline-flex items-center gap-1"><i data-lucide="school" class="w-3.5 h-3.5"></i> ${escapeHtml(getChildSchool(child) || t('schoolFallback'))}</span>
+                  ${getChildGrade(child) ? `<span class="inline-flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> ${escapeHtml(getChildGrade(child))}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            ${displayBio ? `<p class="text-sm text-slate-600 leading-relaxed max-w-3xl mb-4">${escapeHtml(displayBio)}</p>` : ''}
+
+            ${child.interests && child.interests.length ? `
+              <div class="flex flex-wrap gap-1.5 mb-5">
+                ${child.interests.map((tag) => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-medium border ${tagClass}">#${escapeHtml(tag)}</span>`).join('')}
+              </div>
+            ` : ''}
+
+            <!-- KPI Summary Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100">
+              <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
+                <p class="text-[11px] text-slate-500">${t('kpiTotal')}</p>
+                <p class="text-lg font-bold text-slate-900 mt-0.5">${items.length} <span class="text-xs font-normal text-slate-500">${t('kpiItems')}</span></p>
+              </div>
+              <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-100/80">
+                <p class="text-[11px] text-amber-800">${t('kpiMedals')}</p>
+                <p class="text-lg font-bold text-amber-900 mt-0.5">${medalCount} <span class="text-xs font-normal text-amber-700">${t('kpiAwards')}</span></p>
+              </div>
+              <div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100/80">
+                <p class="text-[11px] text-sky-800">${t('kpiCerts')}</p>
+                <p class="text-lg font-bold text-sky-900 mt-0.5">${certCount} <span class="text-xs font-normal text-sky-700">${t('kpiItems')}</span></p>
+              </div>
+              <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-100/80">
+                <p class="text-[11px] text-emerald-800">${t('kpiYears')}</p>
+                <p class="text-lg font-bold text-emerald-900 mt-0.5">${yearRangeText}</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const editBtn = document.getElementById('btnEditProfile');
+        if (editBtn) {
+          editBtn.addEventListener('click', openProfileModal);
+        }
+      }
+
+      function renderFilters() {
+        const items = getChildAchievements(activeChildId);
+        const yearsCE = [...new Set(items.map(getItemYearCE))].sort((a, b) => b - a);
+        const yearSelect = document.getElementById('ageFilter');
+        yearSelect.innerHTML = `<option value="all">${t('allYears')} (${items.length})</option>` +
+          yearsCE.map((yr) => {
+            const c = items.filter((a) => getItemYearCE(a) === yr).length;
+            return `<option value="${yr}" ${String(selectedYear) === String(yr) ? 'selected' : ''}>${t('yearHeading')(yr)} (${c})</option>`;
+          }).join('');
+
+        const btnT = document.getElementById('btnViewTimeline');
+        const btnG = document.getElementById('btnViewGrid');
+        if (viewMode === 'timeline') {
+          btnT.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer';
+          btnG.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
+        } else {
+          btnG.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer';
+          btnT.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
+        }
+
+        const pillContainer = document.getElementById('categoryPills');
+        pillContainer.innerHTML = Object.entries(CATEGORIES).map(([key, cat]) => {
+          const isActive = selectedCategory === key;
+          const count = key === 'all' ? items.length : items.filter((a) => a.category === key).length;
+          return `
+            <button type="button" data-cat="${key}"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all shrink-0 cursor-pointer ${
+                isActive
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }">
+              <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+              <span>${getCategoryLabel(key)}</span>
+              <span class="text-[10px] opacity-75">(${count})</span>
+            </button>
+          `;
+        }).join('');
+
+        pillContainer.querySelectorAll('[data-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedCategory = btn.getAttribute('data-cat');
+            renderAll();
+          });
+        });
+      }
+
+      function buildAchievementCardHtml(item) {
+        const cat = CATEGORIES[item.category] || CATEGORIES.other;
+        const awardObj = getAwardObj(item.awardLevel);
+        const images = Array.isArray(item.images) ? item.images : [];
+        const imgCount = images.length;
+        const visibleImages = images.slice(0, 2);
+        const ytId = parseYouTubeVideoId(item.youtubeUrl || '');
+
+        const imagesGridHtml = imgCount >= 2
+          ? `<div data-open-detail="${item.id}" class="relative p-2.5 bg-slate-50/90 border-b border-slate-100 cursor-pointer group">
+               <div class="grid grid-cols-2 gap-2">
+                 ${visibleImages.map((img, idx) => `
+                   <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-white border border-slate-200/80 flex items-center justify-center">
+                     <img src="${img.dataUrl}" alt="${escapeHtml(img.name || item.title)}" class="w-full h-full object-contain p-0.5 group-hover:scale-[1.02] transition-transform duration-300" />
+                     ${idx === 1 && imgCount > 2 ? `
+                       <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-semibold backdrop-blur-sm">
+                         +${imgCount - 2} ${t('morePhotos')}
+                       </span>
+                     ` : ''}
+                   </div>
+                 `).join('')}
+               </div>
+               ${ytId ? `
+                 <span class="absolute top-4 right-4 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600/95 text-white text-[10px] font-bold shadow-sm">
+                   <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+                   <span>${t('watchVideo')}</span>
+                 </span>
+               ` : ''}
+               ${item.isSample ? `
+                 <span class="absolute top-4 left-4 px-2 py-0.5 rounded-full bg-amber-400/95 text-amber-950 text-[10px] font-bold">
+                   ${t('sampleBadge')}
+                 </span>
+               ` : ''}
+             </div>`
+          : (imgCount === 1
+            ? `<div data-open-detail="${item.id}" class="relative p-2.5 bg-slate-50/90 border-b border-slate-100 cursor-pointer group">
+                 <div class="relative aspect-[16/10] rounded-xl overflow-hidden bg-white border border-slate-200/80 flex items-center justify-center">
+                   <img src="${images[0].dataUrl}" alt="${escapeHtml(images[0].name || item.title)}" class="w-full h-full object-contain p-1 group-hover:scale-[1.02] transition-transform duration-300" />
+                 </div>
+                 ${ytId ? `
+                   <span class="absolute top-4 right-4 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600/95 text-white text-[10px] font-bold shadow-sm">
+                     <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+                     <span>${t('watchVideo')}</span>
+                   </span>
+                 ` : ''}
+                 ${item.isSample ? `
+                   <span class="absolute top-4 left-4 px-2 py-0.5 rounded-full bg-amber-400/95 text-amber-950 text-[10px] font-bold">
+                     ${t('sampleBadge')}
+                   </span>
+                 ` : ''}
+               </div>`
+            : '');
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col print-break-inside-avoid">
+            ${imgCount > 0 ? imagesGridHtml : (ytId ? `
+              <div data-open-detail="${item.id}" class="relative h-44 bg-slate-900 overflow-hidden cursor-pointer group">
+                <img src="${buildYouTubeThumbUrl(ytId)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-300" />
+                <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                  <div class="w-12 h-12 rounded-full bg-red-600 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                    <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+                  </div>
+                </div>
+                <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/80 text-white text-[10px] font-semibold backdrop-blur-sm">
+                  <i data-lucide="youtube" class="w-3 h-3 text-red-400"></i>
+                  <span>${t('videoBadge')}</span>
+                </span>
+                ${item.isSample ? `
+                  <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-amber-400/95 text-amber-950 text-[10px] font-bold">
+                    ${t('sampleBadge')}
+                  </span>
+                ` : ''}
+              </div>
+            ` : `
+              <div data-open-detail="${item.id}" class="relative h-28 bg-gradient-to-br from-slate-50 to-slate-100/80 border-b border-slate-100 flex items-center justify-center cursor-pointer group">
+                <div class="text-center">
+                  <div class="w-10 h-10 rounded-2xl bg-white shadow-sm border border-slate-200/60 flex items-center justify-center mx-auto text-indigo-500 group-hover:scale-110 transition-transform">
+                    <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1.5">${isReadOnly ? t('noImageReadonly') : t('noImageAdmin')}</p>
+                </div>
+                ${item.isSample ? `
+                  <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-semibold">
+                    ${t('sampleBadge')}
+                  </span>
+                ` : ''}
+              </div>
+            `)}
+
+            <div class="p-4 sm:p-5 flex-1 flex flex-col">
+              <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${awardObj.style}">${escapeHtml(getAwardLabel(item.awardLevel))}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${cat.color}">${getCategoryLabel(item.category)}</span>
+              </div>
+
+              <h3 data-open-detail="${item.id}" class="text-sm sm:text-base font-bold text-slate-900 hover:text-indigo-600 transition-colors cursor-pointer leading-snug">
+                ${escapeHtml(item.title)}
+              </h3>
+
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 mt-1.5">
+                <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ${formatDisplayDate(item.date)}</span>
+                ${item.organizer ? `<span class="inline-flex items-center gap-1 truncate"><i data-lucide="building-2" class="w-3 h-3"></i> ${escapeHtml(item.organizer)}</span>` : ''}
+              </div>
+
+              ${item.description ? `
+                <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed mt-2.5 whitespace-pre-line flex-1">${escapeHtml(item.description)}</p>
+              ` : '<div class="flex-1"></div>'}
+
+              <div class="pt-3.5 mt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button type="button" data-open-detail="${item.id}"
+                  class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                  <span>${ytId ? t('watchVideo') : t('viewDetails')}${imgCount > 0 ? ` (${imgCount} ${t('photosUnit')})` : ''}</span>
+                  <i data-lucide="${ytId ? 'play-circle' : 'chevron-right'}" class="w-3.5 h-3.5 ${ytId ? 'text-red-600' : ''}"></i>
+                </button>
+                ${!isReadOnly ? `
+                  <div class="no-print flex items-center gap-1">
+                    <button type="button" data-edit-ach="${item.id}" title="${t('editAchievement')}"
+                      class="w-7 h-7 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center transition-colors cursor-pointer">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" data-delete-ach="${item.id}" title="${t('deleteConfirm')}"
+                      class="w-7 h-7 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderAchievements() {
+        const container = document.getElementById('achievementsContainer');
+        const list = getFilteredAchievements();
+        const child = state.children[activeChildId];
+        const displayName = getChildDisplayName(child);
+
+        if (list.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                <i data-lucide="folder-open" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-700">${t('emptyTitle')}</p>
+              <p class="text-xs text-slate-500">${t('emptySub')} ${escapeHtml(displayName)}</p>
+              ${!isReadOnly ? `
+                <button id="btnEmptyAdd" type="button"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 cursor-pointer">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>${t('addAchievement')}</span>
+                </button>
+              ` : ''}
+            </div>
+          `;
+          const emptyBtn = document.getElementById('btnEmptyAdd');
+          if (emptyBtn) emptyBtn.addEventListener('click', () => openAchievementModal());
+          return;
+        }
+
+        if (viewMode === 'grid') {
+          container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${list.map(buildAchievementCardHtml).join('')}
+            </div>
+          `;
+        } else {
+          // Group by Year (CE internally, formatted as B.E. in TH or C.E. in EN)
+          const groups = new Map();
+          list.forEach((item) => {
+            const yr = getItemYearCE(item);
+            if (!groups.has(yr)) groups.set(yr, []);
+            groups.get(yr).push(item);
+          });
+
+          const sortedYears = [...groups.keys()].sort((a, b) => b - a);
+          container.innerHTML = sortedYears.map((yr) => {
+            const items = groups.get(yr);
+            const isIndigo = child.theme === 'indigo';
+            const dotClass = isIndigo ? 'bg-indigo-600 ring-indigo-100' : 'bg-rose-500 ring-rose-100';
+            return `
+              <div class="timeline-line pl-14 pb-2">
+                <div class="relative flex items-center gap-3.5 mb-4 -ml-14">
+                  <div class="w-12 h-12 rounded-full ${dotClass} ring-4 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+                    ${t('yearShort')(yr)}
+                  </div>
+                  <div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">${t('yearHeading')(yr)}</h3>
+                    <p class="text-xs text-slate-500">${items.length} ${t('recordedCount')}</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  ${items.map(buildAchievementCardHtml).join('')}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        container.querySelectorAll('[data-open-detail]').forEach((el) => {
+          el.addEventListener('click', () => openDetailModal(el.getAttribute('data-open-detail')));
+        });
+        container.querySelectorAll('[data-edit-ach]').forEach((el) => {
+          el.addEventListener('click', () => openAchievementModal(el.getAttribute('data-edit-ach')));
+        });
+        container.querySelectorAll('[data-delete-ach]').forEach((el) => {
+          el.addEventListener('click', () => openDeleteModal(el.getAttribute('data-delete-ach')));
+        });
+      }
+
+      function renderAll() {
+        renderStaticTranslations();
+        renderModeUI();
+        renderChildSwitcher();
+        renderProfileCard();
+        renderFilters();
+        renderAchievements();
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ==================== MODAL HANDLERS ====================
+
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+        if (id === 'detailModal') {
+          document.getElementById('detailBody').innerHTML = '';
+        }
+      }
+
+      function renderAchImagePreviews() {
+        const listEl = document.getElementById('achImagePreviewList');
+        listEl.innerHTML = pendingAchImages.map((img, idx) => `
+          <div class="relative group rounded-xl overflow-hidden border border-slate-200 aspect-square bg-slate-50">
+            <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" class="w-full h-full object-cover" />
+            ${img.source === 'gdrive' ? `
+              <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600/90 text-white text-[9px] font-semibold">Drive</span>
+            ` : ''}
+            <button type="button" data-remove-pending-img="${idx}"
+              class="absolute top-1 right-1 w-6 h-6 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-rose-600 cursor-pointer">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+        listEl.querySelectorAll('[data-remove-pending-img]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-remove-pending-img'), 10);
+            pendingAchImages.splice(idx, 1);
+            renderAchImagePreviews();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function updateAchYoutubePreview() {
+        const val = document.getElementById('achYoutubeUrl').value.trim();
+        const box = document.getElementById('achYoutubePreviewBox');
+        const err = document.getElementById('achYoutubeError');
+        if (!val) {
+          box.classList.add('hidden');
+          err.classList.add('hidden');
+          return;
+        }
+        const ytId = parseYouTubeVideoId(val);
+        if (ytId) {
+          document.getElementById('achYoutubePreviewThumb').src = buildYouTubeThumbUrl(ytId);
+          document.getElementById('achYoutubePreviewStatus').textContent = t('ytValidHint');
+          document.getElementById('achYoutubePreviewId').textContent = `Video ID: ${ytId}`;
+          box.classList.remove('hidden');
+          err.classList.add('hidden');
+        } else {
+          box.classList.add('hidden');
+          err.textContent = t('ytInvalidHint');
+          err.classList.remove('hidden');
+        }
+      }
+
+      function openAchievementModal(editId = null) {
+        const form = document.getElementById('achievementForm');
+        form.reset();
+        renderStaticTranslations();
+        const titleEl = document.getElementById('achModalTitle');
+        if (editId) {
+          const item = state.achievements.find((a) => a.id === editId);
+          if (!item) return;
+          titleEl.textContent = t('editAchievement');
+          document.getElementById('achId').value = item.id;
+          document.getElementById('achChildId').value = item.childId;
+          document.getElementById('achCategory').value = item.category;
+          document.getElementById('achTitle').value = item.title;
+          document.getElementById('achDate').value = item.date;
+          document.getElementById('achAward').value = item.awardLevel;
+          document.getElementById('achOrganizer').value = item.organizer || '';
+          document.getElementById('achDesc').value = item.description || '';
+          document.getElementById('achYoutubeUrl').value = item.youtubeUrl || '';
+          pendingAchImages = (item.images || []).map((i) => ({ ...i }));
+        } else {
+          titleEl.textContent = t('addAchievement');
+          document.getElementById('achId').value = '';
+          document.getElementById('achChildId').value = activeChildId;
+          document.getElementById('achDate').value = new Date().toISOString().slice(0, 10);
+          document.getElementById('achYoutubeUrl').value = '';
+          pendingAchImages = [];
+        }
+        updateAchYoutubePreview();
+        renderAchImagePreviews();
+        openModal('achievementModal');
+      }
+
+      function renderProfilePhotoPreview() {
+        const box = document.getElementById('profPhotoPreview');
+        const nick = document.getElementById('profNickname').value || state.children[activeChildId].nickname;
+        if (pendingProfPhoto) {
+          box.innerHTML = `<img src="${pendingProfPhoto}" alt="profile" class="w-full h-full object-cover" />`;
+        } else {
+          box.innerHTML = `<span>${escapeHtml(nick.replace('น้อง', '').slice(0, 3))}</span>`;
+        }
+      }
+
+      function updateBirthdateAgeHint() {
+        const val = document.getElementById('profBirthdate').value;
+        const hintEl = document.getElementById('profCalculatedAgeHint');
+        if (!val) {
+          hintEl.textContent = '';
+          return;
+        }
+        const { years, months } = calculateAgeParts(val);
+        hintEl.textContent = t('calculatedAgeHint')(years, months);
+      }
+
+      function openProfileModal() {
+        const child = state.children[activeChildId];
+        document.getElementById('profId').value = child.id;
+        document.getElementById('profNickname').value = child.nickname;
+        document.getElementById('profNicknameEn').value = child.nicknameEn || '';
+        document.getElementById('profBirthdate').value = child.birthdate || '';
+        document.getElementById('profFullName').value = child.fullName || '';
+        document.getElementById('profFullNameEn').value = child.fullNameEn || '';
+        document.getElementById('profSchool').value = child.school || '';
+        document.getElementById('profSchoolEn').value = child.schoolEn || '';
+        document.getElementById('profGrade').value = child.grade || '';
+        document.getElementById('profGradeEn').value = child.gradeEn || '';
+        document.getElementById('profBio').value = child.bio || '';
+        document.getElementById('profBioEn').value = child.bioEn || '';
+        document.getElementById('profInterests').value = (child.interests || []).join(', ');
+        pendingProfPhoto = child.photoDataUrl || '';
+        renderProfilePhotoPreview();
+        updateBirthdateAgeHint();
+        openModal('profileModal');
+      }
+
+      function openGdriveModal(target) {
+        gdriveTarget = target;
+        document.getElementById('gdriveUrlInput').value = '';
+        document.getElementById('gdriveNameInput').value = '';
+        document.getElementById('gdrivePreviewBox').classList.add('hidden');
+        document.getElementById('gdriveErrorMsg').classList.add('hidden');
+        openModal('gdriveModal');
+      }
+
+      function openDetailModal(achId) {
+        const item = state.achievements.find((a) => a.id === achId);
+        if (!item) return;
+        const cat = CATEGORIES[item.category] || CATEGORIES.other;
+        const awardObj = getAwardObj(item.awardLevel);
+        const child = state.children[item.childId];
+        const yr = getItemYearCE(item);
+
+        const badgeEl = document.getElementById('detailBadge');
+        badgeEl.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold ${awardObj.style}`;
+        badgeEl.textContent = getAwardLabel(item.awardLevel);
+        document.getElementById('detailYear').textContent = `${getChildDisplayName(child)} · ${t('yearHeading')(yr)}`;
+
+        const ytId = parseYouTubeVideoId(item.youtubeUrl || '');
+        const videoHtml = ytId
+          ? `<div class="space-y-2 pt-1">
+               <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                 <i data-lucide="youtube" class="w-4 h-4 text-red-600"></i>
+                 <span>${t('detailVideoTitle')}</span>
+               </p>
+               <div class="relative w-full aspect-video rounded-2xl overflow-hidden border border-slate-200 bg-black shadow-sm">
+                 <iframe
+                   src="${buildYouTubeEmbedUrl(ytId)}"
+                   title="${escapeHtml(item.title)}"
+                   class="absolute inset-0 w-full h-full"
+                   frameborder="0"
+                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                   referrerpolicy="strict-origin-when-cross-origin"
+                   allowfullscreen>
+                 </iframe>
+               </div>
+             </div>`
+          : '';
+
+        const imagesHtml = item.images && item.images.length
+          ? `<div class="space-y-3 pt-2">
+               <p class="text-xs font-semibold text-slate-700">${t('detailImagesTitle')} (${item.images.length})</p>
+               <div class="grid grid-cols-1 gap-3">
+                 ${item.images.map((img) => `
+                   <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                     <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" class="w-full h-auto max-h-[60vh] object-contain mx-auto" />
+                     ${img.name ? `<div class="px-3 py-1.5 bg-white border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500"><span>${escapeHtml(img.name)}</span>${img.source === 'gdrive' ? '<span class="text-emerald-600 font-medium">Google Drive</span>' : ''}</div>` : ''}
+                   </div>
+                 `).join('')}
+               </div>
+             </div>`
+          : (ytId ? '' : `<div class="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500">
+               ${t('detailNoImages')}
+             </div>`);
+
+        document.getElementById('detailBody').innerHTML = `
+          <div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${cat.color} mb-2">
+              <i data-lucide="${cat.icon}" class="w-3 h-3"></i> ${getCategoryLabel(item.category)}
+            </span>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">${escapeHtml(item.title)}</h3>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 mt-2">
+              <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${formatDisplayDate(item.date)}</span>
+              ${item.organizer ? `<span class="inline-flex items-center gap-1"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> ${escapeHtml(item.organizer)}</span>` : ''}
+            </div>
+          </div>
+          ${item.description ? `<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50/70 p-4 rounded-2xl border border-slate-100">${escapeHtml(item.description)}</p>` : ''}
+          ${videoHtml}
+          ${imagesHtml}
+        `;
+        openModal('detailModal');
+      }
+
+      function openDeleteModal(achId) {
+        const item = state.achievements.find((a) => a.id === achId);
+        if (!item) return;
+        pendingDeleteId = achId;
+        document.getElementById('deleteTargetName').textContent = `"${item.title}"`;
+        openModal('deleteModal');
+      }
+
+      function updateShareModalUI() {
+        document.querySelectorAll('.share-scope-btn').forEach((btn) => {
+          const s = btn.getAttribute('data-share-scope');
+          if (s === shareScope) {
+            btn.className = 'share-scope-btn px-3 py-2 rounded-xl border border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-semibold transition-all cursor-pointer';
+          } else {
+            btn.className = 'share-scope-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-medium transition-all cursor-pointer';
+          }
+        });
+
+        let baseUrl = 'https://your-portfolio-site.web.app/';
+        try {
+          if (window.location.href && window.location.href.startsWith('http')) {
+            baseUrl = window.location.origin + window.location.pathname;
+          }
+        } catch (e) {
+          // fallback
+        }
+        const params = new URLSearchParams();
+        params.set('mode', 'readonly');
+        if (shareScope !== 'both') params.set('child', shareScope);
+        params.set('lang', state.lang);
+        document.getElementById('shareLinkInput').value = `${baseUrl}?${params.toString()}`;
+      }
+
+      function downloadReadOnlyHtmlSnapshot() {
+        const childIds = shareScope === 'both' ? ['meedee', 'podee'] : [shareScope];
+        const titleText = shareScope === 'both'
+          ? t('pageTitle')
+          : `${state.lang === 'en' ? 'Portfolio' : 'พอร์ตโฟลิโอผลงาน'} — ${getChildDisplayName(state.children[shareScope])}`;
+
+        const sectionsHtml = childIds.map((cid) => {
+          const child = state.children[cid];
+          const displayName = getChildDisplayName(child);
+          const displayBio = getChildBio(child);
+          const ageYears = calculateAgeParts(child.birthdate).years;
+          const items = getChildAchievements(cid);
+          const groups = new Map();
+          items.forEach((a) => {
+            const yr = getItemYearCE(a);
+            if (!groups.has(yr)) groups.set(yr, []);
+            groups.get(yr).push(a);
+          });
+          const sortedYears = [...groups.keys()].sort((a, b) => b - a);
+          const avatar = child.photoDataUrl
+            ? `<img src="${child.photoDataUrl}" style="width:96px;height:96px;border-radius:20px;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.08);" />`
+            : `<div style="width:96px;height:96px;border-radius:20px;background:${child.theme === 'indigo' ? '#4f46e5' : '#f43f5e'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;">${escapeHtml(state.lang === 'en' ? displayName : child.nickname.replace('น้อง', ''))}</div>`;
+
+          const timelineHtml = sortedYears.map((yr) => {
+            const cards = groups.get(yr).map((item) => `
+              <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:14px;">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                  <span style="background:#eef2ff;color:#3730a3;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;">${escapeHtml(getAwardLabel(item.awardLevel))}</span>
+                  <span style="background:#f8fafc;color:#475569;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid #e2e8f0;">${getCategoryLabel(item.category)}</span>
+                </div>
+                <h4 style="margin:0 0 6px;font-size:16px;color:#0f172a;">${escapeHtml(item.title)}</h4>
+                <p style="margin:0 0 10px;font-size:12px;color:#64748b;">${formatDisplayDate(item.date)} ${item.organizer ? '· ' + escapeHtml(item.organizer) : ''}</p>
+                ${item.description ? `<p style="margin:0 0 12px;font-size:14px;color:#334155;line-height:1.6;">${escapeHtml(item.description)}</p>` : ''}
+                ${parseYouTubeVideoId(item.youtubeUrl || '') ? `
+                  <div style="position:relative;width:100%;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;margin:12px 0;background:#000;">
+                    <iframe src="${buildYouTubeEmbedUrl(parseYouTubeVideoId(item.youtubeUrl))}" title="${escapeHtml(item.title)}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                  </div>
+                ` : ''}
+                ${item.images && item.images.length ? `
+                  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:10px;">
+                    ${item.images.map((img) => `<img src="${img.dataUrl}" style="width:100%;border-radius:10px;border:1px solid #e2e8f0;object-fit:cover;" />`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `).join('');
+
+            return `
+              <div style="margin-top:24px;">
+                <h3 style="font-size:17px;color:#0f172a;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid #e2e8f0;">${t('yearHeading')(yr)} (${groups.get(yr).length})</h3>
+                ${cards}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <section style="background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:28px;margin-bottom:32px;box-shadow:0 2px 10px rgba(0,0,0,0.03);">
+              <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin-bottom:16px;">
+                ${avatar}
+                <div>
+                  <h2 style="margin:0;font-size:24px;color:#0f172a;">${escapeHtml(displayName)} <span style="font-size:14px;font-weight:500;color:#64748b;">(${ageYears} ${t('ageUnit')})</span></h2>
+                  ${getChildFullName(child) ? `<p style="margin:4px 0 0;font-size:14px;color:#475569;">${escapeHtml(getChildFullName(child))}</p>` : ''}
+                  <p style="margin:4px 0 0;font-size:13px;color:#64748b;">${t('birthdateLabel')}: ${formatDisplayDate(child.birthdate)} · ${escapeHtml(getChildSchool(child) || '')} ${getChildGrade(child) ? '· ' + escapeHtml(getChildGrade(child)) : ''}</p>
+                </div>
+              </div>
+              ${displayBio ? `<p style="font-size:14px;color:#334155;line-height:1.6;margin:0 0 12px;">${escapeHtml(displayBio)}</p>` : ''}
+              ${timelineHtml}
+            </section>
+          `;
+        }).join('');
+
+        const htmlDoc = `<!DOCTYPE html>
+<html lang="${state.lang}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(titleText)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body style="font-family:'Noto Sans Thai','Inter',sans-serif;background:#faf9f6;color:#1e293b;margin:0;padding:24px 16px;">
+  <div style="max-width:860px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:24px;">
+      <div>
+        <h1 style="margin:0;font-size:22px;color:#0f172a;">${escapeHtml(titleText)}</h1>
+        <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Read-Only Portfolio · ${formatDisplayDate(new Date().toISOString().slice(0, 10))}</p>
+      </div>
+      <button onclick="window.print()" style="padding:8px 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:600;cursor:pointer;">${t('printPdf')}</button>
+    </div>
+    ${sectionsHtml}
+  </div>
+</body>
+</html>`;
+
+        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `portfolio-${shareScope}-${state.lang}-readonly.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(t('toastDownloadedHtml'));
+      }
+
+      // ==================== EVENT LISTENERS ====================
+
+      // Language Toggle
+      document.getElementById('btnLangTh').addEventListener('click', () => {
+        if (state.lang !== 'th') {
+          state.lang = 'th';
+          saveData();
+          renderAll();
+        }
+      });
+
+      document.getElementById('btnLangEn').addEventListener('click', () => {
+        if (state.lang !== 'en') {
+          state.lang = 'en';
+          saveData();
+          renderAll();
+        }
+      });
+
+      // Close modal buttons & backdrop click
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+      ['achievementModal', 'profileModal', 'gdriveModal', 'detailModal', 'shareModal', 'settingsModal', 'pinModal', 'deleteModal'].forEach((id) => {
+        const modal = document.getElementById(id);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(id);
+        });
+      });
+
+      // Toggle Admin / Read-Only mode
+      function requestSwitchToAdmin() {
+        if (state.adminPin) {
+          document.getElementById('pinVerifyInput').value = '';
+          document.getElementById('pinErrorMsg').classList.add('hidden');
+          openModal('pinModal');
+        } else {
+          isReadOnly = false;
+          renderAll();
+          showToast(t('toastAdminMode'));
+        }
+      }
+
+      document.getElementById('btnToggleMode').addEventListener('click', () => {
+        if (isReadOnly) {
+          requestSwitchToAdmin();
+        } else {
+          isReadOnly = true;
+          renderAll();
+          showToast(t('toastReadonlyMode'));
+        }
+      });
+
+      document.getElementById('btnExitReadonly').addEventListener('click', requestSwitchToAdmin);
+
+      document.getElementById('btnConfirmPin').addEventListener('click', () => {
+        const entered = document.getElementById('pinVerifyInput').value.trim();
+        if (entered === state.adminPin) {
+          isReadOnly = false;
+          closeModal('pinModal');
+          renderAll();
+          showToast(t('toastAdminMode'));
+        } else {
+          document.getElementById('pinErrorMsg').classList.remove('hidden');
+        }
+      });
+
+      // Add Achievement & Print
+      document.getElementById('btnAddAchievement').addEventListener('click', () => openAchievementModal());
+      document.getElementById('btnPrintPortfolio').addEventListener('click', () => window.print());
+
+      // Search, Year Filter, View Mode
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderAchievements();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      document.getElementById('ageFilter').addEventListener('change', (e) => {
+        selectedYear = e.target.value;
+        renderAchievements();
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      document.getElementById('btnViewTimeline').addEventListener('click', () => {
+        viewMode = 'timeline';
+        renderAll();
+      });
+
+      document.getElementById('btnViewGrid').addEventListener('click', () => {
+        viewMode = 'grid';
+        renderAll();
+      });
+
+      // Local Drive image upload for Achievement
+      document.getElementById('achImageInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const file of files) {
+          try {
+            const dataUrl = await compressImageFile(file, 1000, 0.78);
+            pendingAchImages.push({
+              id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              name: file.name,
+              source: 'local',
+              dataUrl
+            });
+          } catch (err) {
+            showToast(state.lang === 'en' ? 'Could not read image file' : 'ไม่สามารถอ่านไฟล์รูปภาพบางไฟล์ได้');
+          }
+        }
+        e.target.value = '';
+        renderAchImagePreviews();
+      });
+
+      // Google Drive modal triggers
+      document.getElementById('btnOpenGdriveAch').addEventListener('click', () => openGdriveModal('achievement'));
+      document.getElementById('btnOpenGdriveProf').addEventListener('click', () => openGdriveModal('profile'));
+
+      // Live preview when pasting Google Drive URL
+      document.getElementById('gdriveUrlInput').addEventListener('input', (e) => {
+        const fileId = parseGoogleDriveFileId(e.target.value);
+        const box = document.getElementById('gdrivePreviewBox');
+        const img = document.getElementById('gdrivePreviewImg');
+        const status = document.getElementById('gdrivePreviewStatus');
+        const err = document.getElementById('gdriveErrorMsg');
+        err.classList.add('hidden');
+        if (!fileId) {
+          box.classList.add('hidden');
+          return;
+        }
+        const url = buildGoogleDriveImageUrl(fileId);
+        box.classList.remove('hidden');
+        status.className = 'text-[11px] font-medium text-slate-500';
+        status.textContent = '...';
+        img.onload = () => {
+          status.className = 'text-[11px] font-medium text-emerald-600';
+          status.textContent = t('gdrivePreviewOk');
+        };
+        img.onerror = () => {
+          status.className = 'text-[11px] font-medium text-amber-600';
+          status.textContent = t('gdrivePreviewErr');
+        };
+        img.src = url;
+      });
+
+      document.getElementById('btnConfirmGdrive').addEventListener('click', () => {
+        const rawUrl = document.getElementById('gdriveUrlInput').value;
+        const customName = document.getElementById('gdriveNameInput').value.trim();
+        const fileId = parseGoogleDriveFileId(rawUrl);
+        const errEl = document.getElementById('gdriveErrorMsg');
+        if (!fileId) {
+          errEl.textContent = t('gdriveInvalidUrl');
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const imageUrl = buildGoogleDriveImageUrl(fileId);
+        if (gdriveTarget === 'profile') {
+          pendingProfPhoto = imageUrl;
+          renderProfilePhotoPreview();
+        } else {
+          pendingAchImages.push({
+            id: 'gdrive-' + Date.now(),
+            name: customName || 'Google Drive Image',
+            source: 'gdrive',
+            dataUrl: imageUrl
+          });
+          renderAchImagePreviews();
+        }
+        closeModal('gdriveModal');
+        showToast(t('toastGdriveAdded'));
+      });
+
+      // YouTube URL live preview
+      document.getElementById('achYoutubeUrl').addEventListener('input', updateAchYoutubePreview);
+
+      // Achievement Form Submit
+      document.getElementById('achievementForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('achId').value;
+        const payload = {
+          id: editId || 'ach-' + Date.now(),
+          childId: document.getElementById('achChildId').value,
+          category: document.getElementById('achCategory').value,
+          title: document.getElementById('achTitle').value.trim(),
+          date: document.getElementById('achDate').value,
+          awardLevel: document.getElementById('achAward').value,
+          organizer: document.getElementById('achOrganizer').value.trim(),
+          description: document.getElementById('achDesc').value.trim(),
+          youtubeUrl: document.getElementById('achYoutubeUrl').value.trim(),
+          images: pendingAchImages.map((i) => ({ ...i })),
+          isSample: false
+        };
+
+        if (editId) {
+          const idx = state.achievements.findIndex((a) => a.id === editId);
+          if (idx !== -1) state.achievements[idx] = payload;
+          showToast(t('toastSavedAch'));
+        } else {
+          state.achievements.unshift(payload);
+          activeChildId = payload.childId;
+          showToast(t('toastAddedAch'));
+        }
+        saveData();
+        closeModal('achievementModal');
+        renderAll();
+      });
+
+      // Profile Photo Upload & Birthdate Live Age Hint
+      document.getElementById('profPhotoInput').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          pendingProfPhoto = await compressImageFile(file, 500, 0.82);
+          renderProfilePhotoPreview();
+        } catch (err) {
+          showToast(state.lang === 'en' ? 'Could not read profile photo' : 'ไม่สามารถอ่านไฟล์รูปโปรไฟล์ได้');
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('btnRemoveProfPhoto').addEventListener('click', () => {
+        pendingProfPhoto = '';
+        renderProfilePhotoPreview();
+      });
+
+      document.getElementById('profBirthdate').addEventListener('input', updateBirthdateAgeHint);
+
+      // Profile Form Submit
+      document.getElementById('profileForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('profId').value;
+        const child = state.children[id];
+        if (!child) return;
+        child.nickname = document.getElementById('profNickname').value.trim() || child.nickname;
+        child.nicknameEn = document.getElementById('profNicknameEn').value.trim() || child.nicknameEn;
+        child.birthdate = document.getElementById('profBirthdate').value || child.birthdate;
+        child.fullName = document.getElementById('profFullName').value.trim();
+        child.fullNameEn = document.getElementById('profFullNameEn').value.trim();
+        child.school = document.getElementById('profSchool').value.trim();
+        child.schoolEn = document.getElementById('profSchoolEn').value.trim();
+        child.grade = document.getElementById('profGrade').value.trim();
+        child.gradeEn = document.getElementById('profGradeEn').value.trim();
+        child.bio = document.getElementById('profBio').value.trim();
+        child.bioEn = document.getElementById('profBioEn').value.trim();
+        child.interests = document.getElementById('profInterests').value
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        child.photoDataUrl = pendingProfPhoto;
+        saveData();
+        closeModal('profileModal');
+        renderAll();
+        showToast(t('toastSavedProf'));
+      });
+
+      // Delete Confirm
+      document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+        if (!pendingDeleteId) return;
+        state.achievements = state.achievements.filter((a) => a.id !== pendingDeleteId);
+        pendingDeleteId = null;
+        saveData();
+        closeModal('deleteModal');
+        renderAll();
+        showToast(t('toastDeleted'));
+      });
+
+      // Share Modal
+      document.getElementById('btnOpenShare').addEventListener('click', () => {
+        shareScope = activeChildId;
+        updateShareModalUI();
+        openModal('shareModal');
+      });
+
+      document.querySelectorAll('.share-scope-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          shareScope = btn.getAttribute('data-share-scope');
+          updateShareModalUI();
+        });
+      });
+
+      document.getElementById('btnCopyShareLink').addEventListener('click', () => {
+        const input = document.getElementById('shareLinkInput');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(input.value).then(() => {
+            showToast(t('toastCopied'));
+          }).catch(() => {
+            input.select();
+            document.execCommand('copy');
+            showToast(t('toastCopied'));
+          });
+        } else {
+          input.select();
+          document.execCommand('copy');
+          showToast(t('toastCopied'));
+        }
+      });
+
+      document.getElementById('btnDownloadReadonlyHtml').addEventListener('click', downloadReadOnlyHtmlSnapshot);
+
+      document.getElementById('btnPreviewReadonly').addEventListener('click', () => {
+        if (shareScope !== 'both' && state.children[shareScope]) {
+          activeChildId = shareScope;
+        }
+        isReadOnly = true;
+        closeModal('shareModal');
+        renderAll();
+        showToast(t('toastReadonlyMode'));
+      });
+
+      // Settings Modal
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        document.getElementById('adminPinInput').value = state.adminPin || '';
+        openModal('settingsModal');
+      });
+
+      document.getElementById('btnSavePin').addEventListener('click', () => {
+        state.adminPin = document.getElementById('adminPinInput').value.trim();
+        saveData();
+        showToast(state.adminPin
+          ? (state.lang === 'en' ? 'Admin PIN saved' : 'บันทึกรหัส PIN เรียบร้อยแล้ว')
+          : (state.lang === 'en' ? 'Admin PIN cleared' : 'ยกเลิกการล็อกด้วย PIN แล้ว'));
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `kids-portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(state.lang === 'en' ? 'Backup exported' : 'ส่งออกไฟล์สำรองข้อมูลเรียบร้อย');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && parsed.children && Array.isArray(parsed.achievements)) {
+              state = migrateData(parsed);
+              saveData();
+              closeModal('settingsModal');
+              renderAll();
+              showToast(state.lang === 'en' ? 'Backup restored' : 'นำเข้าข้อมูลสำรองเรียบร้อยแล้ว');
+            } else {
+              showToast(state.lang === 'en' ? 'Invalid backup format' : 'รูปแบบไฟล์สำรองไม่ถูกต้อง');
+            }
+          } catch (err) {
+            showToast(state.lang === 'en' ? 'Could not parse JSON file' : 'ไม่สามารถอ่านไฟล์ JSON ได้');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnClearSamples').addEventListener('click', () => {
+        const before = state.achievements.length;
+        state.achievements = state.achievements.filter((a) => !a.isSample);
+        saveData();
+        closeModal('settingsModal');
+        renderAll();
+        const removed = before - state.achievements.length;
+        showToast(state.lang === 'en' ? `Removed ${removed} sample entries` : `ลบข้อมูลตัวอย่างออกแล้ว ${removed} รายการ`);
+      });
+
+      // Init
+      applyUrlParams();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
