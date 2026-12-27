@@ -142,11 +142,6 @@
           <i data-lucide="printer" class="w-3.5 h-3.5"></i>
           <span id="printBtnLabel">พิมพ์ / PDF</span>
         </button>
-        <button id="btnPublishDataJson" type="button"
-          class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer">
-          <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
-          <span id="publishDataBtnLabel">ส่งออก data.json</span>
-        </button>
         <button id="btnAddAchievement" type="button"
           class="admin-only inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors cursor-pointer">
           <i data-lucide="plus" class="w-4 h-4"></i>
@@ -1670,7 +1665,6 @@
         document.getElementById('btnExitReadonly').textContent = t('exitReadonly');
         document.getElementById('printBtnLabel').textContent = t('printPdf');
         document.getElementById('addAchBtnLabel').textContent = t('addAchievement');
-        document.getElementById('publishDataBtnLabel').textContent = t('publishDataBtn');
         document.getElementById('lblSyncFromWeb').textContent = t('lblSyncFromWeb');
         document.getElementById('searchInput').placeholder = t('searchPlaceholder');
         document.getElementById('viewTimelineLabel').textContent = t('timelineYearly');
@@ -2899,16 +2893,13 @@
           : (state.lang === 'en' ? 'Admin PIN cleared' : 'ยกเลิกการล็อกด้วย PIN แล้ว'));
       });
 
-      document.getElementById('btnPublishDataJson').addEventListener('click', () => {
-        downloadDataJson('data.json', t('toastPublishData'));
-      });
-
       document.getElementById('btnSyncFromWeb').addEventListener('click', () => {
         loadPublishedDataJson(true);
       });
 
       document.getElementById('btnExportJson').addEventListener('click', () => {
-        downloadDataJson('data.json', t('toastPublishData'));
+        const fname = `kids-portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        downloadDataJson(fname, state.lang === 'en' ? 'Backup exported' : 'ส่งออกไฟล์สำรองข้อมูลเรียบร้อย');
       });
 
       document.getElementById('importJsonInput').addEventListener('change', (e) => {
