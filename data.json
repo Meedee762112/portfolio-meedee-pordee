@@ -1,0 +1,106 @@
+{
+  "lang": "th",
+  "adminPin": "",
+  "children": {
+    "meedee": {
+      "id": "meedee",
+      "nickname": "น้องมีดี",
+      "nicknameEn": "Meedee",
+      "fullName": "",
+      "birthdate": "2015-05-15",
+      "school": "ระบุชื่อโรงเรียนในโหมด Admin",
+      "grade": "ประถมศึกษาตอนปลาย",
+      "bio": "แฟ้มสะสมผลงานและการเรียนรู้ของน้องมีดี รวบรวมประสบการณ์ด้านการพูด ภาษาอังกฤษ และรางวัลทางวิชาการ",
+      "bioEn": "Personal achievement portfolio of Meedee, highlighting public speaking, English competitions, and academic honors.",
+      "interests": [
+        "Public Speaking",
+        "English",
+        "Reading",
+        "Academics"
+      ],
+      "theme": "indigo",
+      "photoDataUrl": ""
+    },
+    "podee": {
+      "id": "podee",
+      "nickname": "น้องพอดี",
+      "nicknameEn": "Podee",
+      "fullName": "",
+      "birthdate": "2017-05-15",
+      "school": "ระบุชื่อโรงเรียนในโหมด Admin",
+      "grade": "ประถมศึกษาตอนต้น",
+      "bio": "แฟ้มสะสมผลงานและการเติบโตของน้องพอดี บันทึกทุกก้าวแห่งความภูมิใจทั้งด้านภาษา การเรียน และกิจกรรม",
+      "bioEn": "Personal achievement portfolio of Podee, capturing milestones in English competitions, academic excellence, and creative activities.",
+      "interests": [
+        "English",
+        "Arts & Activities",
+        "Storytelling"
+      ],
+      "theme": "rose",
+      "photoDataUrl": ""
+    }
+  },
+  "achievements": [
+    {
+      "id": "sample-1",
+      "childId": "meedee",
+      "title": "ตัวแทนโรงเรียนแข่งขัน Young Speech Contest",
+      "category": "speech",
+      "date": "2026-10-15",
+      "awardLevel": "ตัวแทนโรงเรียน",
+      "organizer": "ระดับโรงเรียน / เขตพื้นที่",
+      "description": "ได้รับคัดเลือกเป็นตัวแทนของโรงเรียนเข้าร่วมการแข่งขันพูดสุนทรพจน์ภาษาอังกฤษ Young Speech Contest ฝึกซ้อมการเรียบเรียงบทพูดและการสื่อสารบนเวทีอย่างมั่นใจ",
+      "images": [],
+      "isSample": true
+    },
+    {
+      "id": "sample-2",
+      "childId": "meedee",
+      "title": "การสอบแข่งขันวัดระดับภาษาอังกฤษประจำปี",
+      "category": "english",
+      "date": "2025-11-20",
+      "awardLevel": "เหรียญทอง",
+      "organizer": "โครงการสอบแข่งขันภาษาอังกฤษ",
+      "description": "สอบแข่งขันทักษะการอ่าน คำศัพท์ และไวยากรณ์ภาษาอังกฤษ ได้รับรางวัลเหรียญทองพร้อมเกียรติบัตร (สามารถคลิกแก้ไขเพื่ออัปโหลดรูปเหรียญและเกียรติบัตรจริงได้เลย)",
+      "images": [],
+      "isSample": true
+    },
+    {
+      "id": "sample-3",
+      "childId": "meedee",
+      "title": "รางวัลนักเรียนเรียนดี ประจำปีการศึกษา",
+      "category": "academic",
+      "date": "2025-03-10",
+      "awardLevel": "รางวัลเรียนดี",
+      "organizer": "โรงเรียน",
+      "description": "ได้รับเกียรติบัตรรางวัลเรียนดีจากผลการเรียนยอดเยี่ยมและความตั้งใจเรียนตลอดปีการศึกษา",
+      "images": [],
+      "isSample": true
+    },
+    {
+      "id": "sample-4",
+      "childId": "podee",
+      "title": "การสอบแข่งขันภาษาอังกฤษ ระดับประถมต้น",
+      "category": "english",
+      "date": "2026-09-12",
+      "awardLevel": "เหรียญเงิน",
+      "organizer": "โครงการแข่งขันทักษะภาษาอังกฤษ",
+      "description": "เข้าร่วมสอบแข่งขันภาษาอังกฤษและได้รับรางวัลเหรียญเงินพร้อมเกียรติบัตร (คลิกแก้ไขเพื่อใส่ชื่อรายการจริงและอัปโหลดรูปเกียรติบัตร)",
+      "images": [],
+      "isSample": true
+    },
+    {
+      "id": "sample-5",
+      "childId": "podee",
+      "title": "รางวัลเรียนดีและมารยาทงาม ประจำปีการศึกษา",
+      "category": "academic",
+      "date": "2025-03-10",
+      "awardLevel": "รางวัลเรียนดี",
+      "organizer": "โรงเรียน",
+      "description": "ได้รับเกียรติบัตรเชิดชูเกียรติด้านผลการเรียนและความประพฤติดีในโรงเรียน",
+      "images": [],
+      "isSample": true
+    }
+  ],
+  "updatedAt": 1798357089371
+}
